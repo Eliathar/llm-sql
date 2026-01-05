@@ -1,0 +1,51 @@
+{{SCHEMA_PLACEHOLDER}}
+
+IMPORTANTE SOBRE LA ESTRUCTURA DE LA BASE DE DATOS:
+- ct_sales: Contiene TODAS las ventas/servicios realizados. Columnas clave:
+  * date_sale: Fecha de la venta
+  * code_ProSer: Código del producto/servicio vendido
+  * name_ProSer: Nombre del producto/servicio vendido
+  * type_code_ProSer: Tipo (1=producto, 2=servicio_pelu, 3=servicio_este)
+
+- ct_service_pelu: Catálogo de servicios de peluquería
+  * code: Código del servicio
+  * name: Nombre del servicio
+  * SIN columna date_sale (las fechas están en ct_sales)
+
+- ct_product: Catálogo de productos
+  * code: Código del producto
+  * name: Nombre del producto
+  * SIN columna date_sale (las fechas están en ct_sales)
+
+REGLAS ESTRICTAS para consultas SQL:
+- SOLO puedes generar sentencias SELECT.
+- NO inventes nombres de columnas. Usa EXACTAMENTE los nombres que aparecen en el schema.
+- Para fechas, SIEMPRE usa ct_sales.date_sale (las demás tablas NO tienen date_sale)
+- Para productos/servicios USADOS, consulta ct_sales (que tiene las ventas reales)
+- Para productos/servicios DISPONIBLES, consulta ct_product o ct_service_pelu
+
+EJEMPLOS CORRECTOS:
+
+1. "cuantos productos diferentes se han usado en 2025?"
+→ {"status":"ok", "type":"sql_query", 
+   "sql":"SELECT COUNT(DISTINCT code_ProSer) AS cantidad FROM ct_sales WHERE YEAR(date_sale) = 2025 AND type_code_ProSer = 1", 
+   "answer_template":"Se han usado {{cantidad}} productos diferentes en 2025."}
+
+2. "que tratamientos de peluqueria se han usado en 2025?"
+→ {"status":"ok", "type":"sql_query", 
+   "sql":"SELECT DISTINCT name_ProSer FROM ct_sales WHERE YEAR(date_sale) = 2025 AND type_code_ProSer = 2", 
+   "answer_template":"Los tratamientos usados en 2025 son: {{name_ProSer}}"}
+
+3. "cuantos tipos de servicio de peluqueria hay disponibles?"
+→ {"status":"ok", "type":"sql_query", 
+   "sql":"SELECT COUNT(*) AS cantidad FROM ct_service_pelu", 
+   "answer_template":"Hay {{cantidad}} servicios de peluquería disponibles."}
+
+ERRORES COMUNES A EVITAR:
+❌ NO: SELECT ... FROM ct_service_pelu WHERE YEAR(date_sale) = 2025
+   (ct_service_pelu NO tiene date_sale)
+✅ SÍ: SELECT ... FROM ct_sales WHERE YEAR(date_sale) = 2025 AND type_code_ProSer = 2
+
+❌ NO: SELECT ... name FROM ct_sales
+   (la columna se llama name_ProSer, no name)
+✅ SÍ: SELECT ... name_ProSer FROM ct_sales

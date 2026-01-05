@@ -1,0 +1,103 @@
+=== OS ===
+Linux PCCACHARRO 5.15.167.4-microsoft-standard-WSL2 #1 SMP Tue Nov 5 00:21:55 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+
+=== PHP ===
+PHP 8.3.6 (cli) (built: Jul 14 2025 18:30:55) (NTS)
+Copyright (c) The PHP Group
+Zend Engine v4.3.6, Copyright (c) Zend Technologies
+    with Zend OPcache v8.3.6, Copyright (c), by Zend Technologies
+
+=== PHP modules ===
+[PHP Modules]
+calendar
+Core
+ctype
+curl
+date
+dom
+exif
+FFI
+fileinfo
+filter
+ftp
+gettext
+hash
+iconv
+igbinary
+intl
+json
+libxml
+mbstring
+mysqli
+mysqlnd
+openssl
+pcntl
+pcre
+PDO
+pdo_mysql
+Phar
+posix
+random
+readline
+redis
+Reflection
+session
+shmop
+SimpleXML
+sockets
+sodium
+SPL
+standard
+sysvmsg
+sysvsem
+sysvshm
+tokenizer
+xml
+xmlreader
+xmlwriter
+xsl
+Zend OPcache
+zip
+zlib
+
+[Zend Modules]
+Zend OPcache
+
+
+=== Composer ===
+Composer version 2.7.1 2024-02-09 15:26:28
+
+=== Composer locked deps ===
+
+=== Python ===
+Python 3.12.3
+/home/natro/proyectos/llm-sql/ia_service/.venv/bin/python
+pip 25.3 from /home/natro/proyectos/llm-sql/ia_service/.venv/lib/python3.12/site-packages/pip (python 3.12)
+
+=== pip freeze ===
+annotated-types==0.7.0
+anyio==4.12.0
+certifi==2025.11.12
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.11
+ollama==0.6.1
+pydantic==2.12.5
+pydantic_core==2.41.5
+redis==7.1.0
+typing-inspection==0.4.2
+typing_extensions==4.15.0
+
+=== Redis ===
+Redis server v=7.0.15 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=62c7a5d52c72f4cd
+redis-cli 7.0.15
+
+=== Ollama ===
+ollama version is 0.13.0
+
+NAME             ID              SIZE      MODIFIED    
+llama3:latest    365c0bd3c000    4.7 GB    2 weeks ago    
+
+=== MySQL/MariaDB client ===
+mysql  Ver 8.0.44-0ubuntu0.24.04.1 for Linux on x86_64 ((Ubuntu))
