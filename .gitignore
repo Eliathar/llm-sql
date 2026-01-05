@@ -13,6 +13,7 @@ env/
 *.log
 logs/
 reports/
+app/storage/reports/
 
 # Base de datos local
 *.db
