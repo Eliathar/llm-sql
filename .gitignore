@@ -12,6 +12,7 @@ env/
 # Logs
 *.log
 logs/
+reports/
 
 # Base de datos local
 *.db
