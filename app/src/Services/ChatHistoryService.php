@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-// TODO: eliminar historial actual de chat, de php y de redis
+// TODO: eliminar historial actual de chat, de php y de redis para evitar contaminaciones de historial
 
 use Redis;
 
