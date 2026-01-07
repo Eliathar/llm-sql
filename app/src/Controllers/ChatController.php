@@ -295,9 +295,9 @@ class ChatController
             ];
         }
     }
-    public function clearChat(): void
+    public function clearChat(string $sessionId): void
     {
-        $sessionId = session_id() ?: 'default_session';
+        //$sessionId = session_id() ?: 'default_session';
         $this->historyService->clearHistory($sessionId);
     }
 

@@ -19,6 +19,8 @@ declare(strict_types=1);
 // Redirigir todos los errores a storage/logs/app.log
 ini_set('error_log', __DIR__ . '/../storage/logs/app.log');
 
+ini_set('session.gc_maxlifetime', 600); // 30 min inactividad
+session_set_cookie_params(600);
 session_start();
 
 
@@ -29,6 +31,9 @@ require __DIR__ . '/../vendor/autoload.php';
 use Dotenv\Dotenv;
 use App\Controllers\ChatController;
 use App\Services\ChatHistoryService;
+use App\Services\SessionService;
+use App\services\AIClientService;
+use Redis;
 
 // Cargar .env sólo si aún no hay DB_DATABASE en $_ENV
 if (!isset($_ENV['DB_DATABASE'])) {
@@ -48,12 +53,39 @@ $error = null;
 
 
 // Limpiar historial si se pulsa "Limpiar chat"
+/*
 if (isset($_GET['clear']) && $_GET['clear'] === '1') {
     $_SESSION['chat_history'] = [];
     $controller->clearChat();
     header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
     exit;
+}*/
+
+// Limpiar historial si se pulsa "Limpiar chat"
+if (isset($_GET['clear']) && $_GET['clear'] === '1') {
+
+    $oldSessionId = session_id();
+
+    // 1) Borra Redis usando el controller (que sí tiene los servicios)
+    $controller->clearChat($oldSessionId);
+
+    // 2) Limpia sesión PHP + cookie y destruye
+    $_SESSION = [];
+
+    if (ini_get("session.use_cookies")) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000,
+            $params["path"], $params["domain"],
+            $params["secure"], $params["httponly"]
+        );
+    }
+
+    session_destroy();
+
+    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+    exit;
 }
+
 
 /// Procesar envio del formulario
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
