@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Reports;
 
+// TODO: importar librerías necesarias para generación de PDF
+
 /**
  * Generador de informes en PDF.
  *

@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace App\Services\AgentHandlers;
 use App\Services\LogService;
 
+// TODO: implementar la lógica real del chatbot
+
 class ChatbotHandler implements AgentResponseHandlerInterface {
     private LogService $log;
 

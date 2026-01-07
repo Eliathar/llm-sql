@@ -2,6 +2,8 @@
 // GENERAR INFORMES EN EXCEL
 declare(strict_types=1);
 
+// TODO: importar librerías necesarias para generación de Excel
+
 namespace App\Reports;
 
 /**

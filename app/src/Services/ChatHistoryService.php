@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+// TODO: eliminar historial actual de chat, de php y de redis
+
 use Redis;
 
 class ChatHistoryService

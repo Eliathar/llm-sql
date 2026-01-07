@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\AgentHandlers;
 
-
+// TODO: implementar los modos chatbot y help
 use App\Controllers\QueryController;
 use App\Reports\ReportController;
 use App\Services\LogService;
