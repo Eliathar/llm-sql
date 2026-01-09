@@ -111,7 +111,6 @@ def main() -> None:
                 match intent_type:
                     case "chatbot":
                         # Caso: Saludos, ayuda o charla general
-                        #response = {"status": "ok","type": "chatbot", "answer": intent.get("answer", "Hola, ¿en qué puedo ayudarte?")}
                         response = {"status":"ok","type":"chatbot","answer":"Hola, ¿en qué puedo ayudarte?"}
 
                     case "sql_query" | "report":

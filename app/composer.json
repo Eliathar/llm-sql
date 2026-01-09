@@ -1,13 +1,21 @@
 {
-  "name": "juan/llm-sql-app",
-  "description": "Esqueleto PHP para sistema de chat con agente IA",
+  "name": "LLMSQL/llm-sql-app",
+  "description": "Proyecto PHP + IA (Redis/Ollama) para consultas SQL e informes PDF",
+  "type": "project",
+  "license": "proprietary",
   "require": {
     "php": ">=8.1",
-    "vlucas/phpdotenv": "^5.6"
+    "ext-mbstring": "*",
+    "ext-gd": "*",
+    "mpdf/mpdf": "^8.2"
   },
   "autoload": {
     "psr-4": {
-      "App\\": "src/"
+      "App\\": "app/src/"
     }
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true
   }
 }

@@ -14,7 +14,14 @@
  * - Composer (vendor/autoload.php)
  * - Paquete vlucas/phpdotenv para Dotenv\Dotenv
  */
+
 declare(strict_types=1);
+$autoload = __DIR__ . '/../../../vendor/autoload.php'; // /home/natro/proyectos/vendor/autoload.php
+if (!file_exists($autoload)) {
+    throw new RuntimeException("Composer autoload no encontrado en: $autoload");
+}
+require_once $autoload;
+
 
 // Redirigir todos los errores a storage/logs/app.log
 ini_set('error_log', __DIR__ . '/../storage/logs/app.log');

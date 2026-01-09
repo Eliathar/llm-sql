@@ -259,13 +259,21 @@ class SqlQueryHandler implements AgentResponseHandlerInterface {
 
                     try {
                         $this->log->info('RPT-CHECKPOINT-1: Llamando a ReportController::generateGenericReport.');
-
+                        /*
                         $reportInfo = $this->reportController->generateGenericReport(
                             $meta,
                             $formatted['columns'],
                             $formatted['rows'],
                             $summary
                         );
+                        */
+                        $reportInfo = $this->reportController->generateGenericReportPdf(
+                            $meta,
+                            $formatted['columns'],
+                            $formatted['rows'],
+                            $summary
+                        );
+
                         $this->log->info('DEBUG-REPORT-INFO: ' . json_encode($reportInfo, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
 
                     } catch (\Throwable $e) {

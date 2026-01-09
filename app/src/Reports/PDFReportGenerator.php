@@ -15,6 +15,7 @@ namespace App\Reports;
  *       - o datos tabulares ($columns, $rows)
  *       y devolverá la ruta/URL del fichero PDF generado.
  */
+use Mpdf\Mpdf;
 class PDFReportGenerator
 {
     /**
@@ -27,13 +28,36 @@ class PDFReportGenerator
      *     url: string
      * }
      */
-    public function generateFromHtml(string $html): array
+    private string $outputDir;
+    private string $publicBaseUrl;
+
+    public function __construct(string $outputDir, string $publicBaseUrl)
     {
-        // @todo: implementar generación real de PDF
-        // De momento, solo dejamos un stub para que el código compile.
+        $this->outputDir = rtrim($outputDir, '/') . '/';
+        $this->publicBaseUrl = rtrim($publicBaseUrl, '/') . '/';
+    }
+
+    public function generateFromHtml(string $html, string $filenamePrefix = 'report_'): array
+    {
+        if (!is_dir($this->outputDir)) {
+            mkdir($this->outputDir, 0775, true);
+        }
+
+        $filename = $filenamePrefix . date('Ymd_His') . '.pdf';
+        $fullPath = $this->outputDir . $filename;
+
+        $mpdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4',
+            'tempDir' => sys_get_temp_dir(), // evita problemas de permisos en /tmp raro
+        ]);
+
+        $mpdf->WriteHTML($html);
+        $mpdf->Output($fullPath, \Mpdf\Output\Destination::FILE);
+
         return [
-            'path' => '',
-            'url'  => '',
+            'path' => $fullPath,
+            'url'  => $this->publicBaseUrl . $filename,
         ];
     }
 }

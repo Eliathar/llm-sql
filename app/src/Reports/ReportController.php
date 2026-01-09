@@ -237,4 +237,52 @@ class ReportController
         
         return $content;
     }
+
+    public function generateGenericReportPdf(array $meta, array $columns, array $rows, ?string $summary): array
+    {
+        $pdfUrl = null;
+
+        try {
+            // mismas validaciones que ya haces (dir exists + writable)
+            if (!is_dir(self::REPORTS_DIR)) {
+                throw new Exception('ERROR_DIR: No existe: ' . self::REPORTS_DIR);
+            }
+            if (!is_writable(self::REPORTS_DIR)) {
+                throw new Exception('ERROR_PERMISO: No escribible: ' . self::REPORTS_DIR);
+            }
+
+            $htmlContent = $this->renderHtml($meta, $columns, $rows, $summary);
+
+            $generator = new PDFReportGenerator(self::REPORTS_DIR, self::REPORTS_URL);
+            $pdfInfo = $generator->generateFromHtml($htmlContent);
+
+            $pdfUrl = $pdfInfo['url'] ?? null;
+
+            $this->audit->logQuery('GENERATED_REPORT_PDF', [
+                'file'      => basename($pdfInfo['path'] ?? ''),
+                'rows'      => count($rows),
+                'columns'   => count($columns),
+                'title'     => $meta['title'] ?? '',
+                'timestamp' => date('Y-m-d H:i:s'),
+            ]);
+
+            return [
+                'url'    => $pdfUrl,
+                'format' => 'pdf',
+            ];
+
+        } catch (Throwable $e) {
+            $errorCode = $this->log->generateErrorCode('RPT');
+            $this->log->logException($errorCode, $e, [
+                'meta'    => $meta,
+                'message' => $e->getMessage(),
+            ]);
+
+            return [
+                'url'    => null,
+                'format' => 'pdf',
+            ];
+        }
+    }
+
 }

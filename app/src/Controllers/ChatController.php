@@ -173,7 +173,7 @@ class ChatController
 
     public function handleMessage(string $message): array
     {
-        // Obtener la pregunta y la SESIÓN
+        // Obtener la pregunta y la SESION
         $message = trim($message); 
         $sessionId = session_id() ?: 'default_session';
         if ($message === '') {
@@ -189,7 +189,7 @@ class ChatController
         $agent = $this->aiClient->askAgent($message, $sessionId);
         
 
-        // Validación básica de la respuesta de la IA
+        // Validación basica de la respuesta de la IA
         if (!is_array($agent) || !isset($agent['status'])) {
             $this->log->info('Validacion');
             return [
