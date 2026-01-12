@@ -54,6 +54,7 @@ if (file_exists($dotenvPath)) {
 
 require __DIR__ . '/../vendor/autoload.php';
 
+
 use App\Controllers\ChatController;
 
 // Ruta simple para pruebas / API JSON
