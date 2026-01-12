@@ -32,7 +32,8 @@ declare(strict_types=1);
 
 ini_set('error_log', __DIR__ . '/../storage/logs/app.log');
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../../vendor/autoload.php';
+
 
 
 use App\Controllers\AdminController;
