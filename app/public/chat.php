@@ -16,7 +16,7 @@
  */
 
 declare(strict_types=1);
-$autoload = __DIR__ . '/../vendor/autoload.php'; // /home/natro/proyectos/llm-sql/app/vendor/autoload.php
+$autoload = __DIR__ . '/../../vendor/autoload.php'; // /home/natro/proyectos/llm-sql/vendor/autoload.php
 
 if (!file_exists($autoload)) {
     throw new RuntimeException("Composer autoload no encontrado en: $autoload");

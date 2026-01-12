@@ -34,17 +34,16 @@ else
 fi
 echo
 
-PYTHON_BIN=$(command -v python3 || command -v python)
-
 echo "## Python"
-$PYTHON_BIN --version || true
-which $PYTHON_BIN || true
-$PYTHON_BIN -m pip --version || true
+python3 --version || true
+which python3 || true
+pip3 --version || true
 echo
 
 echo "### Paquetes Python (pip freeze)"
-$PYTHON_BIN -m pip freeze || true
+pip3 freeze || true
 echo
+
 
 
 echo "## Redis"

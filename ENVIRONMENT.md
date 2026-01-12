@@ -1,6 +1,6 @@
 # Entorno de ejecución – LLM-SQL
 
-Generado el: Mon Jan 12 11:07:51 CET 2026
+Generado el: Mon Jan 12 12:22:08 CET 2026
 
 ## Sistema operativo
 Linux PCCACHARRO 5.15.167.4-microsoft-standard-WSL2 #1 SMP Tue Nov 5 00:21:55 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
@@ -73,14 +73,7 @@ Zend OPcache
 Composer version 2.7.1 2024-02-09 15:26:28
 
 ### Dependencias PHP (composer.lock)
-mpdf/mpdf                  v8.2.7    PHP library generating PDF files from UTF-8 encoded HTML
-mpdf/psr-http-message-shim v2.0.1    Shim to allow support of different psr/message versions.
-mpdf/psr-log-aware-trait   v3.0.0    Trait to allow support of different psr/log versions.
-myclabs/deep-copy          1.13.4    Create deep copies (clones) of your objects
-paragonie/random_compat    v9.99.100 PHP 5.x polyfill for random_bytes() and random_int() from PHP 7
-psr/http-message           2.0       Common interface for HTTP messages
-psr/log                    3.0.2     Common interface for logging libraries
-setasign/fpdi              v2.6.4    FPDI is a collection of PHP classes facilitating developers to read pages from existing PDF documents and use them as templates in FPDF. Because it is also possible to use FPDI with T...
+No existe composer.lock en app/
 
 ## Python
 Python 3.12.3
@@ -159,7 +152,7 @@ ollama version is 0.13.0
 
 NAME                ID              SIZE      MODIFIED    
 qwen2.5-coder:7b    dae161e27b0e    4.7 GB    3 weeks ago    
-llama3:latest       365c0bd3c000    4.7 GB    5 weeks ago    
+llama3:latest       365c0bd3c000    4.7 GB    6 weeks ago    
 
 ## Cliente MySQL / MariaDB
 mysql  Ver 8.0.44-0ubuntu0.24.04.1 for Linux on x86_64 ((Ubuntu))
