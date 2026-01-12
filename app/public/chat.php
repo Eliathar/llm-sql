@@ -16,7 +16,8 @@
  */
 
 declare(strict_types=1);
-$autoload = __DIR__ . '/../../../vendor/autoload.php'; // /home/natro/proyectos/vendor/autoload.php
+$autoload = __DIR__ . '/../vendor/autoload.php'; // /home/natro/proyectos/llm-sql/app/vendor/autoload.php
+
 if (!file_exists($autoload)) {
     throw new RuntimeException("Composer autoload no encontrado en: $autoload");
 }
@@ -32,8 +33,6 @@ session_start();
 
 
 date_default_timezone_set('Europe/Madrid');
-
-require __DIR__ . '/../vendor/autoload.php';
 
 use Dotenv\Dotenv;
 use App\Controllers\ChatController;

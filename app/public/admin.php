@@ -34,6 +34,7 @@ ini_set('error_log', __DIR__ . '/../storage/logs/app.log');
 
 require __DIR__ . '/../vendor/autoload.php';
 
+
 use App\Controllers\AdminController;
 
 session_start();
@@ -43,6 +44,9 @@ $admin   = new AdminController();
 
 /** @var string|null $message Mensaje de estado para mostrar en la interfaz */
 $message = null;
+
+// Carga inicial (antes del POST para que exista $promptText)
+$promptText = $admin->getPrompt();
 
 /* ============================================================
  *  PROCESAMIENTO DE ACCIONES POST
@@ -82,6 +86,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $admin->savePrompt($_POST['prompt'] ?? '');
         $message = "Prompt actualizado.";
     }
+
+    // Acción: cargar prompt por defecto (sin guardar)
+    if (isset($_POST['load_default_prompt'])) {
+        $default = $admin->getDefaultPrompt();
+        if ($default !== null) {
+            $promptText = $default; // <- rellena el textarea en pantalla
+            $message = "Prompt por defecto cargado (aún no guardado).";
+        } else {
+            $message = "No se pudo cargar el prompt por defecto (¿falta el archivo?).";
+        }
+    }
 }
 
 /* ============================================================
@@ -96,7 +111,7 @@ $log = $admin->getLog();
 $reports = $admin->listReports();
 
 /** @var string $promptText Prompt actual guardado para el LLM */
-$promptText = $admin->getPrompt();
+// $promptText = $admin->getPrompt();
 
 /** @var string $auditLog Contenido actual del archivo de auditoría */
 $auditLog   = $admin->getAuditLog();
@@ -149,6 +164,12 @@ $auditLog   = $admin->getAuditLog();
     <form method="post">
         <textarea name="prompt"><?= htmlspecialchars($promptText, ENT_QUOTES, 'UTF-8') ?></textarea><br>
         <button type="submit" name="save_prompt">Guardar Prompt</button>
+
+        <button type="submit"
+            name="load_default_prompt"
+            onclick="return confirm('Esto cargará el prompt por defecto en el editor (NO se guardará hasta que pulses Guardar). ¿Continuar?');">
+            Restaurar default (solo cargar)
+        </button>
     </form>
 
     <hr>

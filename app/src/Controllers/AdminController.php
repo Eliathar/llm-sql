@@ -199,7 +199,11 @@ class AdminController
             $files,
             static fn($f) =>
                 !in_array($f, ['.', '..'], true)
-                && str_ends_with((string)$f, '.html')
+                && in_array(
+                pathinfo((string)$f, PATHINFO_EXTENSION),
+                ['html', 'pdf'],
+                true
+            )
         ));
     }
 
@@ -235,5 +239,21 @@ class AdminController
         }
 
         return file_put_contents(self::SYSTEM_PROMPT, $text) !== false;
+    }
+
+    public function getDefaultPrompt(): ?string
+    {
+        $defaultPath = __DIR__ . '/../../storage/prompts/sql_agent_prompt.default.txt';
+
+        if (!file_exists($defaultPath)) {
+            return null;
+        }
+
+        $content = file_get_contents($defaultPath);
+        if ($content === false) {
+            return null;
+        }
+
+        return $content;
     }
 }

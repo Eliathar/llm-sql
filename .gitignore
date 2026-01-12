@@ -32,3 +32,5 @@ app/storage/reports/
 # OS
 .DS_Store
 Thumbs.db
+
+/vendor/
