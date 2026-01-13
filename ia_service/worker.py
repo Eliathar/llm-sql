@@ -38,6 +38,7 @@ from .sql_generator import generate_sql
 from .error_handler import build_error_response
 from .answer_formatter import build_answer_template
 from .intent_definition import IntentDef
+from .rag_meta_store import init_db
 
 
 
@@ -47,6 +48,7 @@ def main() -> None:
         port=settings.redis_port,
         decode_responses=True
     )
+    init_db()
 
     print("Worker IA escuchando en cola:", settings.request_queue)
 
