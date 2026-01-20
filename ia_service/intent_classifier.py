@@ -23,7 +23,7 @@ from .intent_definition import IntentDef
 # Tipos reconocidos por el sistema
 #IntentType = Literal["sql_query", "report", "help", "chatbot"]
 
-# Palabras clave que indican intención de informe
+# Palabras clave que indican intencion de informe
 REPORT_KEYWORDS = [
     "informe",
     "reporte",
@@ -86,17 +86,17 @@ def classify_intent(message: str) -> IntentDef:
     text = (message or "").strip().lower()
 
 
-    # 1) Detección de informes
+    # 1) Deteccion de informes
     for kw in REPORT_KEYWORDS:
         if kw in text:
             return {"type": "report"}
 
-    # 2) Detección de ayuda
+    # 2) Deteccion de ayuda
     for kw in HELP_KEYWORDS:
         if kw in text:
             return {"type": "help"} 
 
-    # 3) Detección de conversacion/charla
+    # 3) Deteccion de conversacion/charla
     for kw in CHATBOT_KEYWORDS:
         if kw in text:
             return {"type": "chatbot"}

@@ -63,9 +63,10 @@ def main() -> None:
             message = payload.get("question", "")
             schema_view = payload.get("schema_view", {})
 
-            # ¡CRÍTICO! Extraer el Historial de la Conversación
+            # Extraer el Historial de la Conversacion
             history = payload.get("history", [])
 
+            """
             # --- DEBUG: Verifica que el historial se recibe correctamente
             if history:
                  print(f"DEBUG WORKER: Historial recibido con {len(history)} entradas.")
@@ -93,6 +94,7 @@ def main() -> None:
             # --- FIN DEBUG HISTORIAL ---
 
             # ----------------------------------------------------------------------
+            """
 
             intent: IntentDef = classify_intent(message)
             
@@ -107,7 +109,6 @@ def main() -> None:
                     "type": "clarification",
                     "question": build_clarification_question(message),
                     "intent": intent_type,
-                    #"intent": intent,
                 }
             else:
                 match intent_type:
@@ -126,18 +127,18 @@ def main() -> None:
                         except Exception:
                             raise RuntimeError(f"El LLM devolvió JSON inválido: {llm_raw}")
 
-                        # 1) Extraer SQL y validar ANTES de usarla
+                        # Extraer SQL y validar ANTES de usarla
                         sql = llm_json.get("sql")
 
                         if not isinstance(sql, str) or not sql.strip():
-                            # si quieres: devolver un "clarification" o un error controlado
+                            # devolver un "clarification" o un error controlado
                             raise RuntimeError(
                                 f"El LLM no devolvió 'sql' válida. Respuesta LLM: {llm_json}"
                             )
 
                         sql = sql.strip()
 
-                        # 2) Plantilla: si no viene, la construimos (AHORA sql es string seguro)
+                        # Plantilla: si no viene, la construimos (AHORA sql es string seguro)
                         answer_template = llm_json.get("answer_template")
                         if not isinstance(answer_template, str) or not answer_template.strip():
                             answer_template = build_answer_template(message, sql)
@@ -157,55 +158,12 @@ def main() -> None:
                             "status": "ok",
                             "type": "help",
                             "answer":"Petición de ayuda.",
-                            #"answer": intent.get("answer", "esta es una peticion de ayuda en base a la documentación disponible")
                         }
                      
 
                     case _:
                         raise RuntimeError(f"Intención desconocida: {intent_type}")  
-            '''   
-            # Caso especial: ambigüedad
-            if is_ambiguous(message):
-                response = {
-                    "status": "ok",
-                    "type": "clarification",
-                    "question": build_clarification_question(message)
-                }
             
-            else:
-                # =====================================
-                # 1) Pedimos SQL al modelo LLM
-                # =====================================
-                llm_raw = generate_sql(message, schema_view)
-
-                # El modelo devuelve JSON → lo parseamos
-                try:
-                    llm_json = json.loads(llm_raw)
-                except Exception:
-                    raise RuntimeError(
-                        f"El LLM devolvió un formato no válido: {llm_raw}"
-                    )
-
-                # =====================================
-                # 2) Extraemos la SQL real y la plantilla
-                # =====================================
-                sql = llm_json.get("sql")
-                answer_template = llm_json.get("answer_template")
-                if not sql:
-                    raise RuntimeError("La respuesta del LLM no contiene campo 'sql'.")
-
-                # Si el LLM no envía plantilla, usamos una genérica
-                if not answer_template:
-                    answer_template = build_answer_template(message, sql)
-
-                response = {
-                    "status": "ok",
-                    "type": "sql_query",
-                    "intent": intent,
-                    "sql": sql,
-                    "answer_template": answer_template
-                }
-            '''
 
         except Exception as exc:
             import traceback

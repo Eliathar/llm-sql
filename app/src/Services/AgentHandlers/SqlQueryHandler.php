@@ -11,10 +11,10 @@ use App\Services\AIClientService;
 use App\Services\ChatHistoryService;
 
 class SqlQueryHandler implements AgentResponseHandlerInterface {
-    // 1. DECLARACIÓN DE PROPIEDADES (Donde fallaba)
+    // 1. DECLARACION DE PROPIEDADES
     private QueryController $queryController;
     private ReportController $reportController;
-    private LogService $log; // <--- ¡Esto faltaba o estaba mal!
+    private LogService $log;
     private AuditService $auditService;
     private AIClientService $aiClient;
     private ChatHistoryService $historyService;
@@ -29,17 +29,16 @@ class SqlQueryHandler implements AgentResponseHandlerInterface {
         AIClientService $aiClient,
         ChatHistoryService $historyService
     ) {
-        // 2. ASIGNACIÓN DE PROPIEDADES (Esto es lo que las inicializa)
+        // 2. ASIGNACION DE PROPIEDADES (Esto es lo que las inicializa)
         $this->queryController = $queryController;
         $this->reportController = $reportController;
-        $this->log = $log; // <--- Aquí se asigna la instancia de LogService
+        $this->log = $log;
         $this->auditService = $auditService;
         $this->aiClient = $aiClient;
         $this->historyService = $historyService;
     }
 
-    public function handle(array $agentData, string $message, string $intent, string $sessionId): array {
-        //$this->log->info('Pregunta usuario: ' . $message);
+    public function handle(array $agentData, string $message, string $intent, string $sessionId): array {        
         $this->log->info('DEBUG-HANDLE-ENTRY: type=' . ($agentData['type'] ?? 'NO_TYPE') .
             ' intent_param=' . print_r($intent, true) .
             ' agent_intent=' . print_r(($agentData['intent'] ?? null), true)
@@ -47,12 +46,10 @@ class SqlQueryHandler implements AgentResponseHandlerInterface {
 
 
         // 1) Preguntar al agente IA
-        //$agent = $this->aiClient->askAgent($message);
-
-        // Asignamos la respuesta inyectada para que el resto del código funcione:
+        // Asignamos la respuesta inyectada para que el resto del codigo funcione:
         $agent = $agentData;
 
-        // 2) Validación básica de la respuesta de la IA
+        // 2) Validacion basica de la respuesta de la IA
         if (!is_array($agent) || !isset($agent['status'])) {
             return [
                 'source'    => 'ia',
@@ -72,8 +69,8 @@ class SqlQueryHandler implements AgentResponseHandlerInterface {
 
         $type = $agent['type'] ?? 'sql_query';
 
-        // 3) Detección de intención simple:
-        //    Si el mensaje contiene la palabra "informe", lo tratamos como informe.
+        // 3) Deteccion de intención simple:
+        // Si el mensaje contiene la palabra "informe", lo tratamos como informe.
         $lowerMsg = strtolower($message);
         $intentFromMsg   = str_contains($lowerMsg, 'informe') ? 'report' : 'query';
         $intent = $agent['intent'] ?? $intentFromMsg;

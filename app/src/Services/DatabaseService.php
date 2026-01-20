@@ -62,7 +62,7 @@ class DatabaseService
      */
     private static function initConnection(): void
     {
-        // --- 1) Carga de variables de entorno ---
+        // 1) Carga de variables de entorno ---
         $host    = $_ENV['DB_HOST']     ?? 'localhost';
         $db      = $_ENV['DB_DATABASE'] ?? '';
         $user    = $_ENV['DB_USERNAME'] ?? '';
@@ -70,7 +70,7 @@ class DatabaseService
         $port    = $_ENV['DB_PORT']     ?? '3306';
         $charset = 'utf8mb4';
 
-        // --- 2) Validaciones previas ---
+        // 2) Validaciones previas ---
         if ($db === '') {
             throw new RuntimeException("ERROR: Falta la variable DB_DATABASE en el entorno.");
         }
@@ -78,11 +78,11 @@ class DatabaseService
             throw new RuntimeException("ERROR: Credenciales de BD inválidas (username/password vacíos).");
         }
 
-        // --- 3) DSN seguro ---
+        // 3) DSN seguro ---
         $dsn = "mysql:host={$host};port={$port};dbname={$db};charset={$charset}";
 
         try {
-            // --- 4) Creación real de la conexión ---
+            // 4) Creacion real de la conexion ---
             self::$staticPdo = new PDO(
                 $dsn,
                 $user,
@@ -91,7 +91,7 @@ class DatabaseService
                     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 
-                    // Sin emulación → seguridad real contra inyección SQL
+                    // Sin emulacion, seguridad real contra inyeccion SQL
                     PDO::ATTR_EMULATE_PREPARES   => false,
 
                     // Garantiza UTF-8 completo

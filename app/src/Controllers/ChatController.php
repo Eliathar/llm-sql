@@ -33,7 +33,7 @@ use App\Services\SchemaService;
  */
 class ChatController
 {
-    /** @var AIClientService Servicio que se comunica con la IA vía Redis. */
+    /** @var AIClientService Servicio que se comunica con la IA via Redis. */
     private AIClientService $aiClient;
 
     /**
@@ -69,23 +69,23 @@ class ChatController
      * Constructor.
      *
      * Inicializa todos los servicios necesarios para gestionar la conversación:
-     * IA, caché, logs, ejecución de consultas y generación de informes.
+     * IA, cache, logs, ejecución de consultas y generación de informes.
      */
     public function __construct()
     {
         $config = require __DIR__ . '/../Config/config.php';
         $redisConfig = $config['redis'];
 
-        // 1. INICIALIZACIÓN DE DEPENDENCIAS BASE
+        // 1. INICIALIZACION DE DEPENDENCIAS BASE
         $redis = new Redis();
-        // Conexión/configuración de Redis debe ir aquí si no está en otro sitio.
+        // Conexion/configuracion de Redis.
         // Usar pconnect si se quiere persistencia, o connect si no.
         $redis->connect(
             $redisConfig['host'], 
             $redisConfig['port']
         );
 
-        // 2. INICIALIZACIÓN DE SERVICIOS INDEPENDIENTES
+        // 2. INICIALIZACION DE SERVICIOS INDEPENDIENTES
         $this->log               = new LogService();
         $this->queryController   = new QueryController();
         $this->reportController  = new ReportController();
@@ -97,7 +97,7 @@ class ChatController
         $this->schemaService     = new SchemaService([]);
         $this->historyService    = new ChatHistoryService($redis);
         
-        // 3. INICIALIZACIÓN DE AIClientService (DEBE HACERSE SOLO UNA VEZ CON TODAS LAS DEPENDENCIAS)
+        // 3. INICIALIZACION DE AIClientService (DEBE HACERSE SOLO UNA VEZ CON TODAS LAS DEPENDENCIAS)
         $this->aiClient          = new AIClientService($redis, $this->schemaService, $this->historyService); 
 
         $this->log->info('RPT-DEBUG-C1: Antes de inicializar ReportController.');
@@ -110,7 +110,7 @@ class ChatController
             $this->log,
             $this->audit,
             $this->aiClient,
-            // Si hay más Handlers que necesiten el HistoryService, inyéctalo aquí:
+            // Si hay mas Handlers que necesiten el HistoryService, inyectarlo aqui:
             $this->historyService 
         );
     }
@@ -125,12 +125,12 @@ class ChatController
      *  2. Llama a la IA para obtener instrucciones (sql_query, etc.).
      *  3. Si la IA devuelve SQL:
      *      - Ejecuta la SQL mediante QueryController.
-     *      - Según la intención detectada ("report" o "query"),
+     *      - Según la intencion detectada ("report" o "query"),
      *        genera un informe o devuelve los datos tabulares.
-     *  4. Si ocurre cualquier error, se genera un código de error y
-     *     se devuelve un mensaje genérico al usuario.
+     *  4. Si ocurre cualquier error, se genera un codigo de error y
+     *     se devuelve un mensaje generico al usuario.
      *
-     * Estructura típica de respuesta en caso de éxito (consulta normal):
+     * Estructura tipica de respuesta en caso de exito (consulta normal):
      *  [
      *      'source'    => 'ia',
      *      'type'      => 'sql_query',
@@ -142,7 +142,7 @@ class ChatController
      *      'agent_raw' => [...], // respuesta cruda del agente
      *  ]
      *
-     * Estructura típica de respuesta en modo informe:
+     * Estructura tipica de respuesta en modo informe:
      *  [
      *      'source'      => 'ia',
      *      'type'        => 'report',
@@ -297,7 +297,6 @@ class ChatController
     }
     public function clearChat(string $sessionId): void
     {
-        //$sessionId = session_id() ?: 'default_session';
         $this->historyService->clearHistory($sessionId);
     }
 

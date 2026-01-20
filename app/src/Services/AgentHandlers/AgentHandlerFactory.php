@@ -45,10 +45,6 @@ class AgentHandlerFactory {
 
             case 'chatbot':
                 return new ChatbotHandler($this->log); 
-
-            //case 'info':
-                // DocFinderService o similar aquí?
-            //    return new InfoHandler($this->log);
             
             case 'help':
                 return new HelpHandler($this->log); 

@@ -76,32 +76,3 @@ def purge_all() -> None:
         conn.commit()
 
 
-def init_faiss_map() -> None:
-    with get_conn() as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS faiss_map (
-                faiss_id INTEGER PRIMARY KEY,
-                chunk_id INTEGER NOT NULL
-            )
-        """)
-        conn.commit()
-
-def clear_faiss_map() -> None:
-    with get_conn() as conn:
-        conn.execute("DELETE FROM faiss_map")
-        conn.commit()
-
-def insert_faiss_map(faiss_id: int, chunk_id: int) -> None:
-    with get_conn() as conn:
-        conn.execute("INSERT INTO faiss_map (faiss_id, chunk_id) VALUES (?, ?)", (faiss_id, chunk_id))
-        conn.commit()
-
-def get_chunk_ids_for_faiss_ids(faiss_ids: list[int]) -> list[int]:
-    if not faiss_ids:
-        return []
-    placeholders = ",".join(["?"] * len(faiss_ids))
-    q = f"SELECT faiss_id, chunk_id FROM faiss_map WHERE faiss_id IN ({placeholders})"
-    with get_conn() as conn:
-        rows = conn.execute(q, faiss_ids).fetchall()
-    by_f = {int(r["faiss_id"]): int(r["chunk_id"]) for r in rows}
-    return [by_f[i] for i in faiss_ids if i in by_f]

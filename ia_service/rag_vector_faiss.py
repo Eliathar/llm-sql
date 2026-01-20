@@ -10,7 +10,7 @@ def create_or_load_index(dim: int) -> faiss.Index:
     if FAISS_INDEX_PATH.exists():
         return faiss.read_index(str(FAISS_INDEX_PATH))
 
-    # Índice simple y muy estable (coseno vía normalización + IP)
+    # Indice simple y muy estable (coseno via normalizacion + IP)
     index = faiss.IndexFlatIP(dim)
     return index
 

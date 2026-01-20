@@ -41,7 +41,7 @@ def is_ambiguous(message: str) -> bool:
             `True` si la consulta parece ambigua y requiere aclaración.
             `False` si es suficientemente clara.
     """
-    # TODO: implementación real detector de ambigüedad.
+    # TODO: implementacion real detector de ambigüedad.
     return False
 
 

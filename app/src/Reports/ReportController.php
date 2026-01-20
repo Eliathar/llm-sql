@@ -129,7 +129,7 @@ class ReportController
                 );
             }
 
-            // Registrar éxito en audit.log ===
+            // Registrar exito en audit.log ===
             $this->audit->logQuery('GENERATED_REPORT', [
                 'file'      => $filename,
                 'rows'      => count($rows),
@@ -139,7 +139,7 @@ class ReportController
             ]);
 
         } catch (Throwable $e) {
-            // Captura CUALQUIER error y lo registra con un código RPT-...
+            // Captura CUALQUIER error y lo registra con un codigo RPT-...
             $errorCode = $this->log->generateErrorCode('RPT');
             $this->log->logException($errorCode, $e, [
                 'meta'    => $meta,
@@ -184,14 +184,14 @@ class ReportController
         $templateFile = $templatePath . $templateBaseName;
         
         if (!file_exists($templateFile)) {
-            // Intentamos la ruta en minúsculas (ej: 'templates' en lugar de 'Templates')
+            // Intentamos la ruta en minusculas (ej: 'templates' en lugar de 'Templates')
             $templatePathLower = str_ireplace('Templates', 'templates', $templatePath);
             $templateFileLower = $templatePathLower . $templateBaseName;
             
             if (file_exists($templateFileLower)) {
                 $templateFile = $templateFileLower;
             } else {
-                // Fallo crítico: el template no existe en ninguna de las rutas probadas
+                // Fallo critico: el template no existe en ninguna de las rutas probadas
                 $this->log->error('Template de reporte no encontrado.', [
                     'path_original' => $templateFile,
                     'path_minuscula'=> $templateFileLower,
@@ -215,10 +215,10 @@ class ReportController
         // 1. Iniciar buffer de salida
         ob_start();
         
-        // 2. Extraer variables para que estén disponibles en el scope del require
+        // 2. Extraer variables para que esten disponibles en el scope del require
         extract($templateData);
         
-        // Marcador de diagnóstico: nos ayuda a saber si el require no llegó a ejecutarse bien
+        // Marcador de diagnostico: nos ayuda a saber si el require no llego a ejecutarse bien
         echo "<!-- START RENDER CHECK -->";
         
         // 3. Incluir y ejecutar el template
@@ -227,7 +227,7 @@ class ReportController
         // 4. Capturar el contenido y limpiar el buffer
         $content = ob_get_clean() ?: '';
         
-        // Si el contenido capturado es SOLO el marcador, el 'require' falló silenciosamente
+        // Si el contenido capturado es SOLO el marcador, el 'require' fallo silenciosamente
         if (trim($content) === "<!-- START RENDER CHECK -->") {
             throw new Exception(
                 "ERROR_REQUIRE_FAILED: La plantilla fue encontrada ({$templateFile}) pero falló al ejecutarse. " .

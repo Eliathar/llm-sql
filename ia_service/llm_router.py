@@ -93,19 +93,19 @@ def call_llm(
             "{{SCHEMA_PLACEHOLDER}}", 
             f"Esquema disponible:\n{schema_text}\n"
         )
-        print("✅ Schema placeholder REEMPLAZADO")
+        print("Schema placeholder REEMPLAZADO")
     else:
-        print("⚠️ Schema placeholder NO REEMPLAZADO")
+        print("Schema placeholder NO REEMPLAZADO")
         if "{{SCHEMA_PLACEHOLDER}}" not in system_prompt:
             print("   Razón: El placeholder no existe en el prompt")
         if not schema_text:
             print("   Razón: schema_text es None/vacío")
 
         
-    # ✅ Construir mensajes con historial
+    # Construir mensajes con historial
     messages = [{"role": "system", "content": system_prompt}]
     
-    # ✅ Agregar TODO el historial (ya viene limitado desde PHP)
+    # Agregar TODO el historial (ya viene limitado desde PHP)
     for entry in history:
         if isinstance(entry, dict) and "role" in entry and "content" in entry:
             content = entry.get("content", "").strip()
@@ -115,14 +115,14 @@ def call_llm(
             if content and role in ("user", "assistant"):
                 messages.append({"role": role, "content": content})
     
-    # ✅ Agregar mensaje actual
+    # Agregar mensaje actual
     messages.append({"role": "user", "content": prompt})
 
-    # ⚠️ DEBUG: Verificar que el schema está en el prompt final
+    # DEBUG: Verificar que el schema esta en el prompt final
     if "ct_sales" in system_prompt and "date_sale" in system_prompt:
-        print("✅ El schema SÍ está presente en el system_prompt final")
+        print("El schema SÍ está presente en el system_prompt final")
     else:
-        print("❌ El schema NO está presente en el system_prompt final")
+        print("El schema NO está presente en el system_prompt final")
         
     print(f"System prompt length: {len(system_prompt)} chars")
     print("System prompt contiene:")
@@ -140,10 +140,10 @@ def call_llm(
         content_preview = msg.get("content", "")[:80] + "..."
         print(f"      [{i}] {role}: {content_preview}")
     
-    # ✅ Llamada a Ollama
+    # Llamada a Ollama
     resp: Dict[str, Any] = ollama.chat(
         model=model_name,
-        messages=messages,  # ← AQUÍ van todos los mensajes
+        messages=messages,
         format="json",
         options={
             "temperature": 0,

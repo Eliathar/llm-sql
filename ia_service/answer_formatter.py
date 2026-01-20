@@ -1,5 +1,5 @@
 def build_answer_template(message: str, sql: str) -> str:
-    # 1. Validación robusta: Si sql es None o no es string, salimos de inmediato
+    # Validacion robusta: Si sql es None o no es string, salimos de inmediato
     if sql is None or not isinstance(sql, str) or not sql.strip():
         return "He obtenido resultados, pero necesito reformular la consulta. ¿Puedes especificar un poco más?"
 

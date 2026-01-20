@@ -18,13 +18,13 @@ def ingest_pdf(doc_path: Path, doc_key: str) -> dict:
 
     dim = get_embed_dim()
 
-    # 1) extraer páginas
+    # 1) extraer paginas
     pages = extract_pdf_pages(doc_path)
 
-    # 2) borrar chunks previos de ese doc (por si reingestas)
+    # 2) borrar chunks previos de ese doc (por si se reingesta)
     delete_doc_chunks(doc_key)
-    # OJO: por simplicidad NO reconstruimos el índice aquí.
-    # En MVP: solo ingestas docs nuevos (según tu meta.sqlite). Reingestas = purge+refresh.
+    # Por simplicidad NO reconstruimos el indice aqui.
+    # En MVP: solo ingesta de docs nuevos (segun meta.sqlite). Reingestas = purge+refresh.
 
     # 3) preparar chunks
     chunk_records = []  # (page, chunk_index, text)
@@ -42,7 +42,7 @@ def ingest_pdf(doc_path: Path, doc_key: str) -> dict:
     # 4) embeddings
     vectors = embed_texts(texts)  # (N, D)
 
-    # 5) cargar índice + añadir
+    # 5) cargar indice + añadir
     index = create_or_load_index(dim)
     base_faiss_id = add_vectors(index, vectors)
 

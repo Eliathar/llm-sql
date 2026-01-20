@@ -43,20 +43,20 @@ class AIClientService
         ChatHistoryService $historyService
     )
     {
-        // Carga de configuración (host/puerto Redis, nombres de colas, timeout...)
+        // Carga de configuracion (host/puerto Redis, nombres de colas, timeout...)
         $this->config = require __DIR__ . '/../Config/config.php';
 
-        // Asignación de dependencias (NO HAY CONEXIÓN AQUÍ, SE RECIBE CONECTADO)
+        // Asignacion de dependencias (NO HAY CONEXION AQUI, SE RECIBE CONECTADO)
         $this->redis         = $redis;
         $this->schemaService = $schemaService;
-        $this->historyService = $historyService; // ¡Asignación de historial!
+        $this->historyService = $historyService; // Asignacion de historial
         
-        // Si la conexión a Redis se hiciera aquí, el constructor sería más complejo
-        // pero dado que se inyecta, se asume que ya está conectado.
+        // Si la conexion a Redis se hiciera aqui, el constructor seria mas complejo
+        // pero dado que se inyecta, se asume que ya esta conectado.
     }
 
     /**
-     * Envía una pregunta al agente IA y espera una respuesta, incluyendo el historial.
+     * Envia una pregunta al agente IA y espera una respuesta, incluyendo el historial.
      *
      * @param string $message Pregunta libre del usuario.
      * @param string $sessionId ID único de la sesión de chat (clave para el historial en Redis).
@@ -69,13 +69,13 @@ class AIClientService
         $queueRes = $this->config['ai']['response_queue'];
         $timeout  = $this->config['ai']['timeout_seconds'];
 
-        // 1. OBTENER HISTORIAL DE LA CONVERSACIÓN
-        // El historial se enviará para dar contexto al LLM.
+        // 1. OBTENER HISTORIAL DE LA CONVERSACION
+        // El historial se enviara para dar contexto al LLM.
         // Obtenicion del historial actual
         $conversationHistory = $this->historyService->getHistory($sessionId);
 
         // 2. AÑADIR LA PREGUNTA DEL USUARIO AL HISTORIAL PERMANENTE
-        // La IA usará esto como el mensaje más reciente, el resto como contexto.
+        // La IA usara esto como el mensaje mas reciente, el resto como contexto.
         $this->historyService->addEntry($sessionId, 'user', ['message' => $message]); 
 
         // 3. VISTA DEL ESQUEMA
@@ -85,16 +85,16 @@ class AIClientService
         $payload = [
             'question'      => $message,
             'schema_view'   => $schemaView,
-            'history'       => $conversationHistory, // <-- ¡Envía el contexto!
+            'history'       => $conversationHistory, // Envia el contexto
         ];
 
-        // LOGGING para DEBUG: Qué se envía realmente a Redis
-        // NECESITAS ESTO PARA VER SI EL HISTORIAL LLEGA VACÍO O NO.
+        // LOGGING para DEBUG: Que se envia realmente a Redis
+        // PARA VER SI EL HISTORIAL LLEGA VACIO O NO.
         $payloadJson = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        // NOTA: Si no tienes un LogService inyectado aquí, usa error_log()
+        // NOTA: Si no hay un LogService inyectado aqui, usar error_log()
         // error_log('DEBUG-REDIS-PAYLOAD: ' . $payloadJson); 
 
-        // 5. Enviar petición a la cola de entrada del agente IA
+        // 5. Enviar peticion a la cola de entrada del agente IA
         $this->redis->lPush($queueReq, $payloadJson);
 
         // 6. Esperar respuesta del agente IA en la cola de salida
@@ -108,11 +108,11 @@ class AIClientService
             ];
         }
 
-        // 8. Decodificación
+        // 8. Decodificacion
         $json = $result[1] ?? '';
         $data = json_decode($json, true);
 
-        // 9. Validación
+        // 9. Validacion
         if (!is_array($data)) {
             return [
                 'status'  => 'error',

@@ -14,7 +14,7 @@ class ChatbotHandler implements AgentResponseHandlerInterface {
     }
 
     public function handle(array $agentData, string $message, string $intent, string $sessionId): array {
-        // Lógica de prueba: solo devolver la respuesta estática para validación
+        // Logica de prueba: solo devolver la respuesta estatica para validacion
         $this->log->info("INFO-HANDLER: Clasificación OK. Respondiendo como chatbot (TEST).");
         $respuestaIA = "Para ayuda, dime cosas";
         
@@ -24,7 +24,7 @@ class ChatbotHandler implements AgentResponseHandlerInterface {
             'intent'  => 'chatbot',
             'summary' => $respuestaIA,
             'agent_raw' => $agentData,
-            // Aquí en el futuro iría la respuesta real.
+            // Aqui en el futuro ira la respuesta real.
         ];
     }
 }

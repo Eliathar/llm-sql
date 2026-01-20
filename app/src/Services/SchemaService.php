@@ -99,7 +99,7 @@ class SchemaService
             $column = $row['column_name'];
             $type   = $row['data_type'];
 
-            // Si hay whitelist y la tabla no está incluida, la saltamos
+            // Si hay whitelist y la tabla no esta incluida, la saltamos
             if (!empty($this->allowedTables) && !in_array($table, $this->allowedTables, true)) {
                 continue;
             }

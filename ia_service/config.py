@@ -17,7 +17,7 @@ que el administrador modifique el comportamiento del LLM sin tocar código.
 from dataclasses import dataclass
 from pathlib import Path
 
-# BASE_DIR = carpeta raíz del proyecto → llm-sql/
+# BASE_DIR = carpeta raiz del proyecto → llm-sql/
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Ruta al directorio app/
@@ -51,7 +51,7 @@ class Settings:
         Ejemplo de contenido: instrucciones para generar SQL segura.
     """
 
-    # Configuración de Redis
+    # Configuracion de Redis
     redis_host: str = "127.0.0.1"
     redis_port: int = 6379
 
@@ -66,5 +66,5 @@ class Settings:
     sql_prompt_path: Path = PROMPTS_DIR / "sql_agent_prompt.txt"
 
 
-# Instancia global de configuración utilizada por todo el sistema
+# Instancia global de configuracion utilizada por todo el sistema
 settings = Settings()

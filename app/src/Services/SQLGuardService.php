@@ -41,19 +41,19 @@ class SQLGuardService
     
     public function validate(string $sql, bool $fromLlM = true): void
     {
-        // Si NO viene del LLM, no aplicamos restricciones aquí.
+        // Si NO viene del LLM, no aplicamos restricciones aqui.
         // (Ideal para scripts internos o migraciones controladas.)
         if (!$fromLlM) {
             return;
         }
 
-        // Normalizamos para inspección (minúsculas + espacios compactados).
+        // Normalizamos para inspeccion (minusculas + espacios compactados).
         $normalized = mb_strtolower($sql);
         $normalized = preg_replace('/\s+/', ' ', $normalized) ?? $normalized;
         $normalized = trim($normalized);
 
-        // 0) Bloquear múltiples sentencias (punto y coma en medio)
-        // Permitimos un ; solo al final (y ni hace falta)
+        // 0) Bloquear multiples sentencias (punto y coma en medio)
+        // Permitimos un ; solo al final
         if (substr_count($normalized, ';') > 0) {
             $tmp = rtrim($normalized);
             if (!str_ends_with($tmp, ';') || substr_count($tmp, ';') > 1) {
@@ -62,20 +62,20 @@ class SQLGuardService
             $normalized = rtrim(substr($tmp, 0, -1));
         }
 
-        // 1) Debe empezar por SELECT (aunque haya paréntesis)
+        // 1) Debe empezar por SELECT (aunque haya parentesis)
         $start = ltrim($normalized);
         $start = ltrim($start, '(');
         if (!str_starts_with($normalized, 'select')) {
             throw new RuntimeException('Solo se permiten consultas SELECT.');
         }
 
-        // 2) Bloquear comentarios (evita trucos de inyección / ocultación)
+        // 2) Bloquear comentarios (evita trucos de inyeccion / ocultacion)
         if (str_contains($normalized, '--') || str_contains($normalized, '/*') || str_contains($normalized, '#')) {
             throw new RuntimeException('No se permiten comentarios en SQL.');
         }
 
 
-        // 2) Bloqueos duros: introspección de esquema / metadatos
+        // 2) Bloqueos duros: introspeccion de esquema / metadatos
         $blockedSchemas = [
             'information_schema',
             'show tables',

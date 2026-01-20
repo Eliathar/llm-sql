@@ -8,7 +8,7 @@ import numpy as np
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 EMBED_MODEL = os.getenv("RAG_EMBED_MODEL", "nomic-embed-text")
 
-# Lo rellenamos dinámicamente al primer request
+# Lo rellenamos dinamicamente al primer request
 _EMBED_DIM: int | None = None
 
 

@@ -95,14 +95,3 @@ def delete_doc_chunks(doc_key: str) -> None:
     with get_conn() as conn:
         conn.execute("DELETE FROM chunks WHERE doc_key = ?", (doc_key,))
         conn.commit()
-
-def get_chunks_by_ids(chunk_ids: list[int]) -> list[dict[str, Any]]:
-    if not chunk_ids:
-        return []
-    placeholders = ",".join(["?"] * len(chunk_ids))
-    q = f"SELECT chunk_id, doc_key, page, chunk_index, text FROM chunks WHERE chunk_id IN ({placeholders})"
-    with get_conn() as conn:
-        rows = conn.execute(q, chunk_ids).fetchall()
-    # mantener orden según chunk_ids
-    by_id = {int(r["chunk_id"]): dict(r) for r in rows}
-    return [by_id[i] for i in chunk_ids if i in by_id]

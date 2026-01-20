@@ -47,6 +47,7 @@ $admin   = new AdminController();
 $message = null;
 
 // Carga inicial (antes del POST para que exista $promptText)
+/** @var string $promptText Prompt actual guardado para el LLM */
 $promptText = $admin->getPrompt();
 
 /* ============================================================
@@ -111,10 +112,7 @@ $log = $admin->getLog();
 /** @var string[] $reports Lista de nombres de archivos HTML/PDF generados */
 $reports = $admin->listReports();
 
-/** @var string $promptText Prompt actual guardado para el LLM */
-// $promptText = $admin->getPrompt();
-
-/** @var string $auditLog Contenido actual del archivo de auditoría */
+/** @var string $auditLog Contenido actual del archivo de auditoria */
 $auditLog   = $admin->getAuditLog();
 ?>
 <!DOCTYPE html>

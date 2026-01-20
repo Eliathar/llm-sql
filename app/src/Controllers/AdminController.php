@@ -25,7 +25,7 @@ class AdminController
     /** @var AuditService Servicio de audirtoria (por si se necesitara). */
     private AuditService $audit;
 
-    /** Ruta del archivo principal de log de la aplicación. */
+    /** Ruta del archivo principal de log de la aplicacion. */
     private const LOG_FILE      = __DIR__ . '/../../storage/logs/app.log';
 
     /**
@@ -61,7 +61,7 @@ class AdminController
      *
      * @return string
      *   - Texto del log si existe.
-     *   - Mensaje informativo si el archivo no existe o está vacío.
+     *   - Mensaje informativo si el archivo no existe o esta vacio.
      */
     public function getLog(): string
     {
@@ -81,7 +81,7 @@ class AdminController
      * Devuelve el contenido completo del log de auditoría.
      *
      * Este log refleja las operaciones funcionales (consultas ejecutadas,
-     * informes generados, etc.), separado del log técnico/app.log.
+     * informes generados, etc.), separado del log tecnico/app.log.
      */
     public function getAuditLog(): string
     {
@@ -90,10 +90,10 @@ class AdminController
 
 
     /**
-     * Borra TODO el log de la aplicación.
-     * También elimina el snapshot, porque deja de tener sentido.
+     * Borra TODO el log de la aplicacion.
+     * Tambien elimina el snapshot, porque deja de tener sentido.
      *
-     * @return bool true si el log se vacía correctamente, false en caso de error.
+     * @return bool true si el log se vacia correctamente, false en caso de error.
      */
     public function clearLogAll(): bool
     {
@@ -101,7 +101,7 @@ class AdminController
             return false;
         }
 
-        // Eliminamos también el snapshot, ya no tiene sentido conservarlo.
+        // Eliminamos tambien el snapshot, ya no tiene sentido conservarlo.
         if (file_exists(self::LOG_SNAPSHOT)) {
             @unlink(self::LOG_SNAPSHOT);
         }
@@ -144,7 +144,7 @@ class AdminController
      * Implementación:
      *  - Compara el log actual con la copia snapshot.
      *  - Solo borra si el log actual empieza exactamente por el contenido del snapshot.
-     *  - Si coincide, escribe en el log únicamente la parte “nueva”.
+     *  - Si coincide, escribe en el log unicamente la parte “nueva”.
      *
      * @return bool
      *   true si se limpia correctamente,
@@ -168,7 +168,7 @@ class AdminController
             return false;
         }
 
-        // Nos quedamos sólo con lo que viene después del snapshot.
+        // Nos quedamos solo con lo que viene despues del snapshot.
         $remaining = substr($current, strlen($snapshot));
 
         $ok = file_put_contents(self::LOG_FILE, $remaining) !== false;

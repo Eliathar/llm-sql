@@ -1,12 +1,12 @@
 import re
 
 def split_paragraphs(text: str) -> list[str]:
-    # separa por líneas en blanco (típico tras normalización)
+    # separa por lineas en blanco (tras normalizacion)
     parts = re.split(r"\n\s*\n+", text)
     out = []
     for p in parts:
         p = p.strip()
-        # descarta “párrafos” demasiado pequeños (ruido)
+        # descarta parrafos demasiado pequeños (ruido)
         if len(p) >= 80:
             out.append(p)
     return out
@@ -21,7 +21,7 @@ def chunk_by_paragraphs(text: str, max_chars: int = 1800, overlap_paras: int = 1
         if cur_len + len(p) + 2 > max_chars and cur:
             chunks.append("\n\n".join(cur))
 
-            # overlap: conserva últimos N párrafos
+            # overlap: conserva ultimos N paárrafos
             if overlap_paras > 0:
                 cur = cur[-overlap_paras:]
                 cur_len = sum(len(x) for x in cur) + 2 * (len(cur) - 1)

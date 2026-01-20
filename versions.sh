@@ -2,7 +2,7 @@
 set -e
 
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
-APP_DIR="$ROOT_DIR/app"
+PROJECT_DIR="$ROOT_DIR"
 
 echo "# Entorno de ejecución – LLM-SQL"
 echo
@@ -26,11 +26,11 @@ composer -V || true
 echo
 
 echo "### Dependencias PHP (composer.lock)"
-if [ -f "$APP_DIR/composer.lock" ]; then
-  cd "$APP_DIR"
+if [ -f "$PROJECT_DIR/composer.lock" ]; then
+  cd "$PROJECT_DIR"
   composer show --locked || true
 else
-  echo "No existe composer.lock en app/"
+  echo "No existe composer.lock en la raíz del proyecto."
 fi
 echo
 

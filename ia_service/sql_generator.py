@@ -73,7 +73,7 @@ def load_prompt_template(filename: str) -> str:
     """
     import os
     
-    # Ajustar la ruta según estructura del proyecto
+    # Ajustar la ruta segun estructura del proyecto
     prompts_dir = os.path.join(os.path.dirname(__file__), "prompts")
     filepath = os.path.join(prompts_dir, filename)
     
@@ -81,7 +81,7 @@ def load_prompt_template(filename: str) -> str:
         with open(filepath, "r", encoding="utf-8") as f:
             return f.read()
     except FileNotFoundError:
-        # Fallback a un prompt básico si no encuentra el archivo
+        # Fallback a un prompt basico si no encuentra el archivo
         return (
             "Eres un asistente SQL.\n"
             "{{SCHEMA_PLACEHOLDER}}\n"

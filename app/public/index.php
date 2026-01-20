@@ -20,7 +20,7 @@ ini_set('error_log', __DIR__ . '/../storage/logs/app.log');
 date_default_timezone_set('Europe/Madrid');
 
 // --- Carga manual del archivo .env ---
-// Útil cuando no se quiere depender de Dotenv en este endpoint concreto.
+// Util cuando no se quiere depender de Dotenv en este endpoint concreto.
 $dotenvPath = __DIR__ . '/../.env';
 if (file_exists($dotenvPath)) {
     $lines = file($dotenvPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -29,7 +29,7 @@ if (file_exists($dotenvPath)) {
         foreach ($lines as $line) {
             $line = trim($line);
 
-            // Saltar comentarios y líneas vacías
+            // Saltar comentarios y lineas vacias
             if ($line === '' || str_starts_with($line, '#')) {
                 continue;
             }
@@ -64,7 +64,7 @@ $controller = new ChatController();
 $input = $_POST['message'] ?? $_GET['message'] ?? null;
 
 if ($input === null || trim($input) === '') {
-    // Respuesta básica de "health check" o info de la API
+    // Respuesta basica de "health check" o info de la API
     $response = [
         'status'  => 'ok',
         'service' => 'llm-sql',

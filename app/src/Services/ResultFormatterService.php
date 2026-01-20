@@ -60,7 +60,7 @@ class ResultFormatterService
      */
     public function formatTabularResult(string $sql, array $rows): array
     {
-        // Importante: inicializamos aquí para poder usarlo en el catch sin avisos.
+        // Inicializamos aqui para poder usarlo en el catch sin avisos.
         $rowCount = 0;
 
         try {
@@ -103,10 +103,10 @@ class ResultFormatterService
                 foreach ($rows as $i => $row) {
                     foreach ($row as $col => $value) {
                         if (in_array($col, $sensitiveColumns, true)) {
-                            // Opción 1: eliminar completamente la columna de la visualización
+                            // Opcion 1: eliminar completamente la columna de la visualizacion
                             unset($rows[$i][$col]);
 
-                            // Opción 2 (alternativa): enmascarar valor en la visualización
+                            // Opcion 2 (alternativa): enmascarar valor en la visualizacion
                             // $rows[$i][$col] = '[OCULTO]';
                         }
                     }
@@ -114,8 +114,8 @@ class ResultFormatterService
 
                 $this->log->info('RPT-FMT-2: Limpieza de columnas sensibles terminada.'); // CHECKPOINT 2
 
-                // Recalcular columnas después de limpiar.
-                // Buscamos la primera fila no vacía para tomar sus claves.
+                // Recalcular columnas despues de limpiar.
+                // Buscamos la primera fila no vacia para tomar sus claves.
                 $baseRow = null;
                 foreach ($rows as $row) {
                     if (!empty($row)) {
@@ -133,7 +133,7 @@ class ResultFormatterService
                 ); // CHECKPOINT 3
             }
 
-            // Limitamos número de filas en la respuesta directa
+            // Limitamos numero de filas en la respuesta directa
             $maxRows = 50;
             if ($rowCount > $maxRows) {
                 $rows = array_slice($rows, 0, $maxRows);
@@ -150,17 +150,17 @@ class ResultFormatterService
             ];
 
         } catch (Throwable $e) {
-            // Generar un código de error único
+            // Generar un codigo de error único
             $errorCode = $this->log->generateErrorCode('FMT'); 
             
-            // Registrar el error con más detalle
+            // Registrar el error con mas detalle
             $this->log->logException($errorCode, $e, [
                 'sql'      => $sql,
                 'rowCount' => $rowCount,
                 'message'  => 'Error durante el formateo de resultados tabulares.',
             ]);
 
-            // Lanzar una excepción genérica para que sea capturada por el ChatController
+            // Lanzar una excepcion generica para que sea capturada por el ChatController
             throw new \RuntimeException("Error de formateo (Code: {$errorCode})", 0, $e);
         }
     }

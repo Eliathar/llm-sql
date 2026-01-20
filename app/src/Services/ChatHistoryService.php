@@ -2,8 +2,6 @@
 
 namespace App\Services;
 
-// TODO: eliminar historial actual de chat, de php y de redis para evitar contaminaciones de historial
-
 use Redis;
 
 class ChatHistoryService
@@ -32,14 +30,14 @@ class ChatHistoryService
                 continue;
             }
 
-            // Normaliza mínimos SIEMPRE
+            // Normalizar minimos SIEMPRE
             $role = isset($decoded['role']) && is_string($decoded['role'])
                 ? $decoded['role']
                 : 'unknown';
 
             $content = $decoded['content'] ?? '';
 
-            // OJO: si content viene como array/dict/null, lo convertimos a string
+            // Si content viene como array/dict/null, lo convertimos a string
             if (is_array($content)) {
                 $content = json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '';
             } elseif (!is_string($content)) {
@@ -55,7 +53,7 @@ class ChatHistoryService
         return array_reverse($history); 
     }
 
-    // Añadir una nueva interacción (pregunta del usuario + respuesta del agente)
+    // Añadir una nueva interaccion (pregunta del usuario + respuesta del agente)
     public function addEntry(string $sessionId, string $role, mixed $content): void
     {
         $key = self::HISTORY_PREFIX . $sessionId;
@@ -70,7 +68,7 @@ class ChatHistoryService
             if (isset($content['summary']) && is_string($content['summary']) && trim($content['summary']) !== '') {
                 $text = $content['summary'];
             }
-            // Mensaje explícito del usuario
+            // Mensaje explicito del usuario
             elseif (isset($content['message']) && is_string($content['message'])) {
                 $text = $content['message'];
             }
@@ -78,7 +76,7 @@ class ChatHistoryService
             elseif (isset($content['answer']) && is_string($content['answer'])) {
                 $text = $content['answer'];
             }
-            // Último recurso: no perder info
+            // Ultimo recurso: no perder info
             else {
                 $text = json_encode($content, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '';
             }
@@ -89,16 +87,16 @@ class ChatHistoryService
 
         $entry = [
             'role'    => $role,
-            'content' => $text,          // SIEMPRE string (lo que verá el LLM)
+            'content' => $text,          // SIEMPRE string (lo que vera el LLM)
             'raw'     => is_array($content) ? $content : null, // opcional (debug)
         ];
         
-        // Almacenar como JSON. Usamos lPush para que el historial nuevo esté al principio (index 0)
-        // aunque luego lo invertimos al leer. Si el LLM prefiere el orden cronológico, usa rPush.
+        // Almacenar como JSON. Usamos lPush para que el historial nuevo este al principio (index 0)
+        // aunque luego lo invertimos al leer. Si el LLM prefiere el orden cronologico, usar rPush.
         $this->redis->lPush($key, json_encode($entry, JSON_UNESCAPED_UNICODE));
         
         // Opcional: Limitar la longitud del historial (para evitar sobrecargar al LLM)
-        $this->redis->lTrim($key, 0, 19); // Mantiene solo las últimas 10 entradas (10 pares U/A)
+        $this->redis->lTrim($key, 0, 19); // Mantiene solo las ultimas X entradas (X pares U/A)
     }
 
     public function clearHistory(string $sessionId): void

@@ -35,7 +35,7 @@ declare(strict_types=1);
 
 return [
     // ----------------------------------------------------------------------
-    // Configuración de Redis
+    // Configuracion de Redis
     // ----------------------------------------------------------------------
     'redis' => [
         /** Host donde corre Redis (normalmente 127.0.0.1 en desarrollo). */
@@ -62,8 +62,8 @@ return [
         'response_queue'  => 'ai_responses',
 
         /**
-         * Tiempo máximo (en segundos) que PHP esperará una respuesta
-         * antes de considerar que la IA está caída o saturada.
+         * Tiempo maximo (en segundos) que PHP esperara una respuesta
+         * antes de considerar que la IA esta caida o saturada.
          */
         'timeout_seconds' => 30,
     ],

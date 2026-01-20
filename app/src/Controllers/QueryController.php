@@ -35,7 +35,7 @@ class QueryController
     private SQLGuardService $sqlGuard;
 
     /**
-     * @var PermissionService Servicio que podría validar permisos del usuario/rol
+     * @var PermissionService Servicio que podria validar permisos del usuario/rol
      *                        sobre la sentencia. Actualmente no se aplica, pero
      *                        queda preparado para futuros usos.
      */
@@ -47,9 +47,9 @@ class QueryController
     /**
      * Constructor.
      *
-     * Inicializa las dependencias necesarias para la ejecución de SQL.
-     * La conexión PDO se obtiene en cada ejecución mediante DatabaseService
-     * para poder capturar fallos de conexión dentro del try/catch.
+     * Inicializa las dependencias necesarias para la ejecucion de SQL.
+     * La conexion PDO se obtiene en cada ejecucion mediante DatabaseService
+     * para poder capturar fallos de conexion dentro del try/catch.
      */
     public function __construct()
     {
@@ -58,7 +58,7 @@ class QueryController
         $this->perm     = new PermissionService();
         $this->log      = new LogService();
         // Antes se inicializaba un PDO en el constructor; ahora se obtiene
-        // en cada llamada a executeSql() para atrapar errores de conexión.
+        // en cada llamada a executeSql() para atrapar errores de conexion.
         // $this->pdo = $this->db->getConnection();
     }
 
@@ -76,30 +76,30 @@ class QueryController
      *      - [1] => array<int,array<string,mixed>> filas asociativas.
      *
      * En caso de error:
-     *  - Se genera un código de error único (prefijo "DB").
+     *  - Se genera un codigo de error unico (prefijo "DB").
      *  - Se registra el detalle en el log (incluyendo la SQL original).
-     *  - Se lanza RuntimeException con un mensaje genérico que incluye el código.
+     *  - Se lanza RuntimeException con un mensaje generico que incluye el codigo.
      *
      * @param string $sql Sentencia SQL generada por la IA (o por otra capa).
      *
      * @return array{0: array<int,string>, 1: array<int,array<string,mixed>>}
      *               Primer elemento: columnas; segundo: filas.
      *
-     * @throws \RuntimeException Si hay error de conexión, SQL inválida o fallo de ejecución.
+     * @throws \RuntimeException Si hay error de conexion, SQL invalida o fallo de ejecucion.
      */
     public function executeSql(string $sql): array
     {
         try {
             /**
              * 1) Obtener PDO real desde DatabaseService.
-             *    Lo obtenemos aquí para que cualquier fallo de conexión sea capturado
+             *    Lo obtenemos aqui para que cualquier fallo de conexion sea capturado
              *    inmediatamente por este bloque try/catch.
              */
             $pdo = $this->db->getConnection();
 
-            // VERIFICACIÓN CRÍTICA:
+            // VERIFICACION CRITICA:
             // Aseguramos que $pdo sea una instancia de PDO. Si DatabaseService falla
-            // y devuelve otra cosa (null, otro objeto, etc.), lanzamos una excepción clara.
+            // y devuelve otra cosa (null, otro objeto, etc.), lanzamos una excepcion clara.
             if (!$pdo instanceof PDO) {
                 $this->log->error(
                     'DB-CONN-FAIL: DatabaseService::getConnection() no devolvió una instancia de PDO. ' .
@@ -114,7 +114,7 @@ class QueryController
              * 2) Normalización / limpieza para logs:
              *    - Quitamos comillas envolventes (`...`, '...', "...")
              *    - Quitamos punto y coma final.
-             *    Esta versión "limpia" se usa solo para mensajes de error y logging.
+             *    Esta version "limpia" se usa solo para mensajes de error y logging.
              */
             $sqlClean = trim($sql);
 
@@ -133,16 +133,16 @@ class QueryController
             $sqlClean = trim($sqlClean);
 
             /**
-             * 3) Validación de seguridad de la sentencia SQL..
-             *    sqlGuard->validate(...) debería encargarse de:
+             * 3) Validacion de seguridad de la sentencia SQL..
+             *    sqlGuard->validate(...) deberia encargarse de:
              *      - Asegurar que es un SELECT.
              *      - Bloquear DML/DDL peligrosos.
-             *      - Aplicar reglas adicionales según el segundo parámetro (por ejemplo,
+             *      - Aplicar reglas adicionales segun el segundo parametro (por ejemplo,
              *        modo estricto).
              */
             $this->sqlGuard->validate($sqlClean, true);
 
-            // Para aplicar permisos en el futuro, este sería el lugar:
+            // Para aplicar permisos en el futuro, este seria el lugar:
             // $this->perm->check($sqlClean);
 
             /**
@@ -151,7 +151,7 @@ class QueryController
             $stmt = $pdo->query($sqlClean);
 
             if ($stmt === false) {
-                // Si la consulta es sintácticamente correcta pero falla la ejecución,
+                // Si la consulta es sintacticamente correcta pero falla la ejecucion,
                 // PDO::errorInfo() nos da detalles.
                 $errorInfo    = $pdo->errorInfo();
                 $errorMessage = $errorInfo[2] ?? 'Error desconocido de consulta.';
@@ -167,13 +167,13 @@ class QueryController
             return [$columns, $rows];
 
         } catch (Throwable $e) {
-            // Generamos un código de error único para este fallo de base de datos
+            // Generamos un codigo de error unico para este fallo de base de datos
             $errorCode = $this->log->generateErrorCode('DB');
 
-            // Registramos la excepción con el código y la SQL original
+            // Registramos la excepcion con el codigo y la SQL original
             $this->log->logException($errorCode, $e, ['sql_original' => $sql]);
 
-            // Lanzamos una excepción genérica para que la capa superior
+            // Lanzamos una excepcion generica para que la capa superior
             // devuelva un mensaje amigable al usuario
             throw new \RuntimeException(
                 "No se pudo ejecutar la consulta. Código: {$errorCode}",

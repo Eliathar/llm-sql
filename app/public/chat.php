@@ -16,7 +16,7 @@
  */
 
 declare(strict_types=1);
-$autoload = __DIR__ . '/../../vendor/autoload.php'; // /home/natro/proyectos/llm-sql/vendor/autoload.php
+$autoload = __DIR__ . '/../../vendor/autoload.php';
 
 if (!file_exists($autoload)) {
     throw new RuntimeException("Composer autoload no encontrado en: $autoload");
@@ -27,7 +27,7 @@ require_once $autoload;
 // Redirigir todos los errores a storage/logs/app.log
 ini_set('error_log', __DIR__ . '/../storage/logs/app.log');
 
-ini_set('session.gc_maxlifetime', 600); // 30 min inactividad
+ini_set('session.gc_maxlifetime', 600); // Tiempo de inactividad
 session_set_cookie_params(600);
 session_start();
 
@@ -41,13 +41,13 @@ use App\Services\SessionService;
 use App\services\AIClientService;
 use Redis;
 
-// Cargar .env sólo si aún no hay DB_DATABASE en $_ENV
+// Cargar .env solo si aun no hay DB_DATABASE en $_ENV
 if (!isset($_ENV['DB_DATABASE'])) {
     $dotenv = Dotenv::createImmutable(dirname(__DIR__));
     $dotenv->safeLoad();
 }
 
-// Inicializar historial en sesión
+// Inicializar historial en sesion
 if (!isset($_SESSION['chat_history'])) {
     /** @var array<int, array{timestamp:string, ts?:int, message:string, response:array}> $_SESSION['chat_history'] */
     $_SESSION['chat_history'] = [];
@@ -56,16 +56,6 @@ if (!isset($_SESSION['chat_history'])) {
 $controller = new ChatController();
 /** @var string|null $error */
 $error = null;
-
-
-// Limpiar historial si se pulsa "Limpiar chat"
-/*
-if (isset($_GET['clear']) && $_GET['clear'] === '1') {
-    $_SESSION['chat_history'] = [];
-    $controller->clearChat();
-    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
-    exit;
-}*/
 
 // Limpiar historial si se pulsa "Limpiar chat"
 if (isset($_GET['clear']) && $_GET['clear'] === '1') {
@@ -93,7 +83,7 @@ if (isset($_GET['clear']) && $_GET['clear'] === '1') {
 }
 
 
-/// Procesar envio del formulario
+// Procesar envio del formulario
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $input = trim($_POST['message'] ?? '');
 
@@ -104,8 +94,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $now = time();
 
             $_SESSION['chat_history'][] = [
-                'timestamp' => date('Y-m-d H:i:s', $now), // legible
-                'ts'        => $now,                       // epoch para calculos
+                'timestamp' => date('Y-m-d H:i:s', $now),
+                'ts'        => $now,
                 'message'   => $input,
                 'response'  => $response,
             ];

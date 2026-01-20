@@ -4,15 +4,15 @@ import re
 import fitz  # pymupdf
 
 def clean_boilerplate(text: str) -> str:
-    # “Página 25 de 36”
+    # “Pagina 25 de 36”
     text = re.sub(r"(?im)^\s*Página\s+\d+\s+de\s+\d+\s*$", "", text)
-    # limpia múltiples saltos
+    # limpia multiples saltos
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
 
 def extract_pdf_pages(path: Path) -> list[dict]:
     """
-    Devuelve lista de páginas: [{"page":1, "text":"..."}, ...]
+    Devuelve lista de paginas: [{"page":1, "text":"..."}, ...]
     """
     doc = fitz.open(str(path))
     out = []
@@ -27,7 +27,7 @@ def extract_pdf_pages(path: Path) -> list[dict]:
     return out
 
 def normalize_text(t: str) -> str:
-    # normalización básica (sin pasarse)
+    # normalizacion basica
     t = t.replace("\r\n", "\n").replace("\r", "\n")
     t = re.sub(r"[ \t]+", " ", t)
     t = re.sub(r"\n{3,}", "\n\n", t)
@@ -53,17 +53,17 @@ def rehydrate_pdf_text(text: str) -> str:
     for ln in lines:
         if not ln:
             flush()
-            out.append("")  # marca separación de párrafo
+            out.append("")  # marca separacion de parrafo
             continue
 
-        # Títulos en mayúsculas / encabezados: fuerzan corte
+        # Titulos en mayusculas / encabezados: fuerzan corte
         if heading_re.match(ln):
             flush()
             out.append(ln)
             out.append("")
             continue
 
-        # Listas: cada item en línea separada (pero agrupable luego)
+        # Listas: cada item en linea separada (pero agrupable luego)
         if bullet_re.match(ln):
             flush()
             out.append(ln)
@@ -73,19 +73,19 @@ def rehydrate_pdf_text(text: str) -> str:
             buf = ln
             continue
 
-        # Si la línea anterior acaba con guion, es palabra partida: unir sin espacio
+        # Si la linea anterior acaba con guion, es palabra partida: unir sin espacio
         if buf.endswith("-"):
             buf = buf[:-1] + ln
             continue
 
-        # Heurística de continuación:
-        # Si la línea anterior NO termina en puntuación fuerte, y la nueva empieza en minúscula,
+        # Heuristica de continuacion:
+        # Si la linea anterior NO termina en puntuacion fuerte, y la nueva empieza en minuscula,
         # es muy probable que sea la misma frase.
         if (not re.search(r"[\.!\?:;]$", buf)) and (ln[:1].islower()):
             buf += " " + ln
         else:
-            # también suele ser continuación aunque empiece en mayúscula (nombres), así que
-            # si la línea es “corta” y la anterior no termina en punto, la unimos
+            # tambien suele ser continuacion aunque empiece en mayuscula (nombres), asi que
+            # si la linea es “corta” y la anterior no termina en punto, la unimos
             if (not re.search(r"[\.!\?:;]$", buf)) and len(ln) < 90:
                 buf += " " + ln
             else:
@@ -107,8 +107,8 @@ def normalize_pdf_text(t: str) -> str:
 
     lines = [ln.strip() for ln in t.split("\n") if ln.strip()]
 
-    # si el PDF viene con saltos de línea por cada línea visual,
-    # esto los reagrupa en párrafos.
+    # si el PDF viene con saltos de linea por cada linea visual,
+    # esto los reagrupa en parrafos.
     paras = []
     cur = ""
 
@@ -121,7 +121,7 @@ def normalize_pdf_text(t: str) -> str:
     bullet = re.compile(r"^(\-|\*|•|\d+\.)\s+")
 
     for ln in lines:
-        # listas: cada item se considera “párrafo”
+        # listas: cada item se considera “parrafo”
         if bullet.match(ln):
             flush()
             paras.append(ln)
@@ -136,18 +136,18 @@ def normalize_pdf_text(t: str) -> str:
             cur = cur[:-1] + ln
             continue
 
-        # si la línea anterior termina en puntuación fuerte, empezamos párrafo nuevo
+        # si la linea anterior termina en puntuacion fuerte, empezamos parrafo nuevo
         if re.search(r"[\.!\?:;]$", cur):
             flush()
             cur = ln
             continue
 
-        # si la línea nueva parece continuación, unir
+        # si la linea nueva parece continuacion, unir
         cur += " " + ln
 
     flush()
 
-    # aquí sí generamos dobles saltos entre “párrafos reconstruidos”
+    # aqui si generamos dobles saltos entre “parrafos reconstruidos”
     out = "\n\n".join(paras)
     out = re.sub(r"\n{3,}", "\n\n", out)
     return out.strip()

@@ -3,6 +3,12 @@ from .rag_embeddings import embed_query, get_embed_dim
 from .rag_chunks_store import init_chunks_db, init_faiss_map, get_chunk_ids_for_faiss_ids, get_chunks_by_ids
 from .rag_snippet import make_snippet
 
+# purgar si se ha modificado algo
+'''
+python -m ia_service.rag_admin_cli purge
+python -m ia_service.rag_admin_cli refresh
+python -m ia_service.rag_smoke_test
+'''
 def main():
     init_chunks_db()
     init_faiss_map()
@@ -10,12 +16,13 @@ def main():
     dim = get_embed_dim()
     index = create_or_load_index(dim)
 
-    q = "¿que opciones hay para simular agua?"
+    q = "como funciona el botox?"
     qv = embed_query(q)
 
     faiss_ids, scores = search(index, qv, top_k=5)
     print("FAISS IDS:", faiss_ids)
     print("SCORES:", scores)
+    print("LA PREGUNTA ES: ", q)
 
     chunk_ids = get_chunk_ids_for_faiss_ids(faiss_ids)
     rows = get_chunks_by_ids(chunk_ids)
