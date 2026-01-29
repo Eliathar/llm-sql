@@ -40,24 +40,6 @@ HELP_KEYWORDS = [
     "cómo funciona",
 ]
 
-# Palabras clave para peticiones de tipo chatbot/conversacion
-CHATBOT_KEYWORDS = [
-    "hola",
-    "buenos días",
-    "buenos dias",
-    "buenas tardes",
-    "buenas noches",
-    "gracias",
-    "adiós",
-    "adios",
-    "chatear",
-    "charlar",
-    "hey",
-    "hello",
-    "hi",
-    "ey"
-]
-
 
 def classify_intent(message: str) -> IntentDef:
     """
@@ -95,11 +77,6 @@ def classify_intent(message: str) -> IntentDef:
     for kw in HELP_KEYWORDS:
         if kw in text:
             return {"type": "help"} 
-
-    # 3) Deteccion de conversacion/charla
-    for kw in CHATBOT_KEYWORDS:
-        if kw in text:
-            return {"type": "chatbot"}
 
     # 4) Caso por defecto → consulta
     return {"type": "sql_query"}

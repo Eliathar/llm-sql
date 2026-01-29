@@ -15,6 +15,8 @@ use App\Services\AuditService;
 use App\Services\AgentHandlers\AgentHandlerFactory;
 use App\Services\ChatHistoryService;
 use App\Services\SchemaService;
+use App\Service\Logger;
+
 
 /**
  * Controlador principal del flujo de conversación.
@@ -202,19 +204,31 @@ class ChatController
         // Manejar el error de formato del LLM (ej. un error de seguridad devuelto en JSON)
         if ($agent['status'] !== 'ok') {
             $this->log->info('Manejo error llm');
+            $this->log->error('DEBUG-AGENT-ERROR-RAW: ' . json_encode($agent, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
             return [
                 'source'    => 'ia',
                 'agent_raw' => $agent,
                 'message'   => $agent['message'] ?? 'Error en el agente IA. Revisar logs.',
-                $this->log->error('DEBUG-AGENT-ERROR-RAW: ' . json_encode($agent, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES))
-
             ];
         }
 
         // Obtener el tipo de acción y manejar el 'intent' local si es necesario.
         // **NOTA CLAVE:** Mantenemos la detección de 'intent' (informe) aquí, 
         // pues es lógica del Controller antes de la ejecución.
-        $type = $agent['type'] ?? 'info'; // Usar 'info' como default seguro
+        // Tipo devuelto por IA (si falta, asumimos help como fallback seguro)
+        $type = $agent['type'] ?? null;
+
+        // Normaliza
+        if (!is_string($type) || $type === '') {
+            $type = 'help';
+        }
+        // Defensa: si el type no es conocido, loguear y forzar help
+        $allowed = ['sql_query','report','help'];
+        if (!in_array($type, $allowed, true)) {
+            $this->log->error('Type IA desconocido', ['type'=>$type, 'agent'=>$agent]);
+            $type = 'help'; // Forzar help para manejar el error adecuadamente
+        }
+
         
         $lowerMsg = strtolower($message);
         $intentFromMsg  = str_contains($lowerMsg, 'informe') ? 'report' : 'query';
@@ -225,17 +239,19 @@ class ChatController
             ? $agent['intent']
             : $intentFromMsg;
 
+        $this->log->info("1. Tipo IA: {$type}, Intent: {$intent}");
+
         // ** COMIENZO DE LA DELEGACIÓN DE ESTRATEGIA (Strategy Pattern) **
 
         try {
             // Pedir a la fábrica el manejador de la estrategia
             $handler = $this->agentHandlerFactory->createHandler($type);
-            $this->log->info('manejador estrategia: ' . get_class($handler));
+            $this->log->info('2. manejador estrategia: ' . get_class($handler));
 
             // Ejecutar la estrategia con todos los datos necesarios
             // La ejecución está totalmente delegada.
             $response = $handler->handle($agent, $message, $intent, $sessionId);
-            $this->log->info('ejecucion estrategia');
+            $this->log->info('3. ejecucion estrategia');
 
             // ==================================================
             // HISTORIAL DE CONVERSACIÓN (CRÍTICO)
@@ -250,8 +266,17 @@ class ChatController
             );*/
 
             // 2) Construir texto humano del assistant
-            $assistantText = 'OK';
-
+            #$assistantText = 'OK';
+            $assistantText =
+                $response['summary']
+                ?? $response['answer']
+                ?? $response['message']
+                ?? $response['question']          // clarification
+                ?? $response['answer_template']   // sql_query (al menos algo)
+                ?? 'OK';
+            $this->log->info('4. construccion texto assistant', ['text' => $assistantText]);
+            
+            /*
             if (($response['type'] ?? '') === 'report') {
                 $assistantText = 'He generado un informe.';
                 if (!empty($response['report_url'])) {
@@ -262,6 +287,7 @@ class ChatController
             } elseif (!empty($response['message'])) {
                 $assistantText = $response['message'];
             }
+            */
 
             // 3) Guardar respuesta del assistant
             /*

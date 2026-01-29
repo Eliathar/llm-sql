@@ -72,7 +72,7 @@ class ChatHistoryService
             elseif (isset($content['message']) && is_string($content['message'])) {
                 $text = $content['message'];
             }
-            // Respuesta simple (chatbot/help)
+            // Respuesta simple (help)
             elseif (isset($content['answer']) && is_string($content['answer'])) {
                 $text = $content['answer'];
             }

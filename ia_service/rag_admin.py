@@ -3,7 +3,7 @@ from typing import Dict, Any, List
 
 from .rag_meta_store import init_db, purge_all, is_doc_done, mark_processing, mark_done, mark_error
 from .rag_paths import CHUNKS_DB_PATH, FAISS_INDEX_PATH
-from .rag_ingest import ingest_pdf
+from .rag_ingest import ingest_doc
 
 
 def refresh_docs(docs_dir: Path) -> Dict[str, Any]:
@@ -36,10 +36,11 @@ def refresh_docs(docs_dir: Path) -> Dict[str, Any]:
         try:
             mark_processing(doc_key)
 
-            if doc_path.suffix.lower() == ".pdf":
-                ingest_pdf(doc_path, doc_key)
+            ext = doc_path.suffix.lower()
+            if ext in [".pdf", ".txt", ".md"]:
+                ingest_doc(doc_path, doc_key)
             else:
-                raise RuntimeError(f"Formato no soportado aún: {doc_path.suffix}")
+                raise RuntimeError(f"Formato no soportado aún: {ext}")
 
             mark_done(doc_key)
             processed += 1

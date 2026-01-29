@@ -65,7 +65,8 @@ def get_chunk_ids_for_faiss_ids(faiss_ids: List[int]) -> List[int]:
         rows = conn.execute(q, faiss_ids).fetchall()
 
     by_faiss = {int(r["faiss_id"]): int(r["chunk_id"]) for r in rows}
-    return [by_faiss[i] for i in faiss_ids if i in by_faiss]
+    return [by_faiss[fid] for fid in faiss_ids if fid in by_faiss]
+
 
 
 def get_chunks_by_ids(chunk_ids: List[int]) -> List[Dict[str, Any]]:
@@ -93,5 +94,27 @@ def purge_chunks_db() -> None:
 
 def delete_doc_chunks(doc_key: str) -> None:
     with get_conn() as conn:
+        conn.execute("""
+            DELETE FROM faiss_map
+            WHERE chunk_id IN (SELECT chunk_id FROM chunks WHERE doc_key = ?)
+        """, (doc_key,))
         conn.execute("DELETE FROM chunks WHERE doc_key = ?", (doc_key,))
         conn.commit()
+
+
+def get_faiss_to_chunk_map(faiss_ids: list[int]) -> dict[int, int]:
+    if not faiss_ids:
+        return {}
+
+    placeholders = ",".join("?" for _ in faiss_ids)
+    sql = f"""
+        SELECT faiss_id, chunk_id
+        FROM faiss_map
+        WHERE faiss_id IN ({placeholders})
+    """
+
+    with get_conn() as conn:
+        rows = conn.execute(sql, faiss_ids).fetchall()
+
+    return {int(r["faiss_id"]): int(r["chunk_id"]) for r in rows}
+

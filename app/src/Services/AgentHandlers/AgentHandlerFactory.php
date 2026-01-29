@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\AgentHandlers;
 
-// TODO: implementar los modos chatbot y help
+// TODO: implementar el modo help
 use App\Controllers\QueryController;
 use App\Reports\ReportController;
 use App\Services\LogService;
 use App\Services\AuditService;
 use App\Services\AIClientService;
 use App\Services\AgentHandlers\SqlQueryHandler;
-use App\Services\AgentHandlers\ChatbotHandler;
 use App\Services\AgentHandlers\HelpHandler;
 use App\Services\AgentHandlers\InfoHandler;
 use App\Services\AgentHandlers\AgentResponseHandlerInterface;
@@ -42,9 +41,6 @@ class AgentHandlerFactory {
             case 'sql_query':
             case 'report':
                 return new SqlQueryHandler($this->queryController, $this->reportController, $this->log, $this->auditService, $this->aiClient, $this->historyService);
-
-            case 'chatbot':
-                return new ChatbotHandler($this->log); 
             
             case 'help':
                 return new HelpHandler($this->log); 

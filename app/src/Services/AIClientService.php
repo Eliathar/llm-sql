@@ -101,7 +101,7 @@ class AIClientService
         $result = $this->redis->brPop($queueRes, $timeout);
 
         // 7. Manejo de Timeout
-        if ($result === null) {
+        if ($result === null || $result === false) {
             return [
                 'status'  => 'error',
                 'message' => 'El agente IA no respondió a tiempo.',

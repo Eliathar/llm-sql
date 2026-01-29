@@ -39,8 +39,18 @@ from .error_handler import build_error_response
 from .answer_formatter import build_answer_template
 from .intent_definition import IntentDef
 from .rag_meta_store import init_db
+from .rag_service import answer_help
 
 
+def wait_redis(r, tries=60, sleep_s=1):
+    for i in range(tries):
+        try:
+            r.ping()
+            return
+        except redis.exceptions.ConnectionError:
+            print(f"Redis no disponible (intento {i+1}/{tries})...", flush=True)
+            time.sleep(sleep_s)
+    raise RuntimeError("Redis no disponible tras esperar.")
 
 def main() -> None:
     r = redis.Redis(
@@ -54,7 +64,6 @@ def main() -> None:
 
     while True:
         print("WORKER VERSION:", __file__)
-        print("WORKER INTENT_CLASSIFIER:", classify_intent("hola"))
 
         _, raw = r.blpop(settings.request_queue)
 
@@ -62,6 +71,8 @@ def main() -> None:
             payload = json.loads(raw)
             message = payload.get("question", "")
             schema_view = payload.get("schema_view", {})
+            print("WORKER INTENT_CLASSIFIER:", classify_intent(message))
+
 
             # Extraer el Historial de la Conversacion
             history = payload.get("history", [])
@@ -96,11 +107,12 @@ def main() -> None:
             # ----------------------------------------------------------------------
             """
 
-            intent: IntentDef = classify_intent(message)
-            
-            #intent_type = intent.get("type")
-            intent_type = intent["type"]
-            print("mensaje intent ",intent_type)
+           
+            if message.strip().lower().startswith("/help"):
+                intent_type = "help"
+            else:
+                intent: IntentDef = classify_intent(message)
+                intent_type = intent["type"]
 
             # Ambigüedad SOLO si vamos a SQL/report
             if intent_type in ("sql_query", "report") and is_ambiguous(message):
@@ -112,9 +124,6 @@ def main() -> None:
                 }
             else:
                 match intent_type:
-                    case "chatbot":
-                        # Caso: Saludos, ayuda o charla general
-                        response = {"status":"ok","type":"chatbot","answer":"Hola, ¿en qué puedo ayudarte?"}
 
                     case "sql_query" | "report":
                         print("Generate_SQL finicializando:")
@@ -124,41 +133,71 @@ def main() -> None:
 
                         try:
                             llm_json = json.loads(llm_raw)
+                            print("En try llm_json =", llm_json)
                         except Exception:
+                            print("en except de llm_json")
                             raise RuntimeError(f"El LLM devolvió JSON inválido: {llm_raw}")
 
                         # Extraer SQL y validar ANTES de usarla
+                        print("Extrayendo SQL de llm_json")
                         sql = llm_json.get("sql")
-
+                        print("SQL extraído:", sql)
+                        '''
                         if not isinstance(sql, str) or not sql.strip():
                             # devolver un "clarification" o un error controlado
                             raise RuntimeError(
                                 f"El LLM no devolvió 'sql' válida. Respuesta LLM: {llm_json}"
                             )
+                        '''
 
-                        sql = sql.strip()
+                        if not isinstance(sql, str) or not sql.strip():
+                            # Fallback: el LLM te está diciendo que NO era SQL
+                            print("llm_json sin SQL válido, comprobando tipo...")
+                            llm_type = llm_json.get("type")
+                            print("llm_type extraído:", llm_type)
+                            if llm_type == "help":
+                                print("Llamando a answer_help por llm_type help")
+                                response = answer_help(message, top_k=3)
+                                # importante: sal del case
+                                print("saliendo de case por help")
+                            else:
+                                # Si no viene type claro, mejor degradar a help antes que romper
+                                print("Degradando a help por falta de SQL")
+                                response = {
+                                    "status": "ok",
+                                    "type": "help",
+                                    "answer": (llm_json.get("answer_template") or "").strip() or "No puedo generar SQL para esa pregunta."
+                                }
+                                print("saliendo de case por degradacion a help")
+                        else:
+                            sql = sql.strip()
 
-                        # Plantilla: si no viene, la construimos (AHORA sql es string seguro)
-                        answer_template = llm_json.get("answer_template")
-                        if not isinstance(answer_template, str) or not answer_template.strip():
-                            answer_template = build_answer_template(message, sql)
+                            # Plantilla: si no viene, la construimos (AHORA sql es string seguro)
+                            answer_template = llm_json.get("answer_template")
+                            if not isinstance(answer_template, str) or not answer_template.strip():
+                                answer_template = build_answer_template(message, sql)
 
-                        response = {
-                            "status": "ok",
-                            "type": "sql_query",
-                            "intent": intent_type,
-                            "sql": sql,
-                            "answer_template": answer_template
-                        }
+                            response = {
+                                "status": "ok",
+                                "type": "sql_query",
+                                "intent": intent_type,
+                                "sql": sql,
+                                "answer_template": answer_template
+                            }
 
 
                     case "help":
                         # Caso: peticion ayuda documentacion
+                        '''
                         response = {
                             "status": "ok",
                             "type": "help",
                             "answer":"Petición de ayuda.",
                         }
+                        '''
+
+                        # Llamar a rag_service.answer_help cuando este implementado
+                        response = answer_help(message, top_k=3)
                      
 
                     case _:
@@ -175,7 +214,7 @@ def main() -> None:
             print("=== END TRACEBACK ===", flush=True)
 
             response = build_error_response(exc)
-            response["traceback"] = tb  # SOLO DEBUG, luego quítalo
+            response["traceback"] = tb  # SOLO DEBUG, luego quitar
 
 
         r.rpush(settings.response_queue, json.dumps(response, ensure_ascii=False))

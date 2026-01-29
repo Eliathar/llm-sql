@@ -403,14 +403,13 @@ $history = $_SESSION['chat_history'];
                             <?php endif; ?>
                             
                             <!-- Solo para debug y pruebas, permite mostrar el json en la respuesta -->
-                            <?php /*
+                           
                             <details>
                                 <summary>Ver JSON completo</summary>
                                 <div class="json-preview">
                                     <pre><?= htmlspecialchars(json_encode($resp, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?></pre>
                                 </div>
                             </details>
-                            */ ?>
 
                         </div>
                     <?php endif; ?>
