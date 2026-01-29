@@ -1,6 +1,6 @@
 # Entorno de ejecución – LLM-SQL
 
-Generado el: Tue Jan 20 13:02:41 CET 2026
+Generado el: Thu Jan 29 11:05:03 CET 2026
 
 ## Sistema operativo
 Linux PCCACHARRO 5.15.167.4-microsoft-standard-WSL2 #1 SMP Tue Nov 5 00:21:55 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
@@ -82,7 +82,7 @@ paragonie/random_compat     v9.99.100 PHP 5.x polyfill for random_bytes() and ra
 phpoption/phpoption         1.9.5     Option Type for PHP
 psr/http-message            2.0       Common interface for HTTP messages
 psr/log                     3.0.2     Common interface for logging libraries
-setasign/fpdi               v2.6.4    FPDI is a collection of PHP classes facilitating developers to read pages from existing PDF documents and use them as templates in FPDF. Because it is also possible to use FPDI with...
+setasign/fpdi               v2.6.4    FPDI is a collection of PHP classes facilitating developers to read pages from existing PDF documents and use them as templates in FPDF. Because it is also possible to use FPDI with ...
 symfony/polyfill-ctype      v1.33.0   Symfony polyfill for ctype functions
 symfony/polyfill-mbstring   v1.33.0   Symfony polyfill for the Mbstring extension
 symfony/polyfill-php80      v1.33.0   Symfony polyfill backporting some PHP 8.0+ features to lower PHP versions
@@ -123,8 +123,9 @@ redis-cli 7.0.15
 ollama version is 0.13.0
 
 NAME                       ID              SIZE      MODIFIED    
-nomic-embed-text:latest    0a109f422b47    274 MB    7 days ago     
-qwen2.5-coder:7b           dae161e27b0e    4.7 GB    4 weeks ago    
+phi3:latest                4f2222927938    2.2 GB    5 days ago     
+nomic-embed-text:latest    0a109f422b47    274 MB    2 weeks ago    
+qwen2.5-coder:7b           dae161e27b0e    4.7 GB    6 weeks ago    
 
 ## Cliente MySQL / MariaDB
 mysql  Ver 8.0.44-0ubuntu0.24.04.1 for Linux on x86_64 ((Ubuntu))
